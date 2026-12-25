@@ -1,6 +1,5 @@
 import re
-from datetime import UTC, date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import func
 from sqlmodel import Session, select
@@ -8,14 +7,11 @@ from sqlmodel import Session, select
 from .leetcode import CatalogProblem, LeetCodeError, Profile
 from .models import ActivityDay, Problem, Solve, SyncRun, Task, TopicStat
 from .store import get_settings
+from .timeutil import local_date
 
 CATALOG_MAX_AGE = timedelta(days=7)
 _SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _URL_RE = re.compile(r"leetcode\.com/problems/([a-z0-9-]+)")
-
-
-def _local_date(now: datetime, tz: str) -> date:
-    return now.replace(tzinfo=UTC).astimezone(ZoneInfo(tz)).date()
 
 
 def _upsert_problem(session: Session, p: CatalogProblem, now: datetime) -> bool:
@@ -117,7 +113,7 @@ def run_sync(session: Session, client, now: datetime) -> SyncRun:
             raise LeetCodeError("LeetCode username is not set (Settings)")
         profile = client.get_profile(settings.leetcode_username)
         solves_added, completed = _apply_profile(
-            session, profile, _local_date(now, settings.timezone))
+            session, profile, local_date(now, settings.timezone))
         refreshed = catalog_is_stale(session, now)
         if refreshed:
             refresh_catalog(session, client, now)
