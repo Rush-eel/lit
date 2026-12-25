@@ -27,7 +27,7 @@ export function Settings() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="max-w-2xl space-y-12">
+      <div className="max-w-3xl space-y-10 px-4 py-2 pb-10 md:px-6">
         <SettingsFormView saved={settings.data} today={today.data.date} lastSync={today.data.last_sync} />
         <ImportSolves />
         <Maintenance />

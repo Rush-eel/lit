@@ -1,154 +1,221 @@
-import { RefreshCw } from 'lucide-react'
+import { Check, ChevronDown, ExternalLink, SkipForward } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useNext, useSettings, useSync, useToday } from '../api/hooks'
-import type { SyncRun, Today as TodayData } from '../api/types'
+import { useNext, usePlan, useSettings, useToday, useUpdateTask } from '../api/hooks'
+import type { Task, Today as TodayData } from '../api/types'
 import { AddTask } from '../components/AddTask'
+import { DuneScene } from '../components/Dunes'
+import { SyncStatus } from '../components/SyncStatus'
 import { TaskRow } from '../components/TaskRow'
-import { TimeBar } from '../components/TimeBar'
-import { Button, ErrorNote, Loading, PageHeader, Panel, SectionTitle } from '../components/ui'
-import { formatDate, formatMinutes, timeAgo } from '../lib/dates'
-import { byOrder, totals } from '../lib/tasks'
-import { PHASES } from '../lib/tracks'
+import { Button, ErrorNote, Loading, SectionTitle, TrackDot } from '../components/ui'
+import { formatDate, formatMinutes, weekStart } from '../lib/dates'
+import { byOrder, groupByDate, totals } from '../lib/tasks'
+import { trackColor, trackName } from '../lib/tracks'
 
+/** One thing at a time: the next task is big, the rest are a short list, everything else stays folded. */
 export function Today() {
   const settings = useSettings()
   const connected = !!settings.data?.leetcode_username
   const today = useToday(connected)
+  const plan = usePlan(connected && today.data ? weekStart(today.data.date) : undefined)
   if (settings.isError || today.isError)
-    return <ErrorNote error={settings.error ?? today.error} retry={() => { settings.refetch(); today.refetch() }} />
+    return (
+      <div className="p-4 md:p-6">
+        <ErrorNote error={settings.error ?? today.error} retry={() => { settings.refetch(); today.refetch() }} />
+      </div>
+    )
   if (!settings.data || !today.data) return <Loading />
   const d = today.data
   const tasks = [...d.tasks].sort(byOrder)
-  const { planned, done } = totals(tasks)
+  const todo = tasks.filter((t) => t.status === 'todo')
+  const [now, ...later] = todo
+  const rest = [...later, ...tasks.filter((t) => t.status !== 'todo')]
+  const day = totals(tasks)
+  const week = totals(plan.data?.tasks ?? [])
+  const ahead = (plan.data?.tasks ?? []).filter((t) => t.date > d.date && t.status !== 'skipped')
 
   return (
-    <>
-      <PageHeader title={formatDate(d.date, { weekday: 'long', month: 'long', day: 'numeric' })} sub={phaseLine(d)} />
+    <div className="flex flex-1 flex-col">
+      <div className="grid min-h-64 flex-1 md:min-h-72">
+        <DuneScene day={share(day)} week={share(week)}>
+          <div className="px-4 pt-5 md:px-8 md:pt-7">
+            <h1 className="text-4xl leading-none md:text-6xl">
+              {formatDate(d.date, { weekday: 'long' })},<br />
+              {formatDate(d.date, { month: 'long', day: 'numeric' })}
+            </h1>
+            <p className="mt-3">{summary(d, todo, connected)}</p>
+            {week.planned > 0 && (
+              <p className="sr-only">
+                {formatMinutes(week.done)} of {formatMinutes(week.planned)} done this week
+              </p>
+            )}
+          </div>
+        </DuneScene>
+      </div>
       {d.last_sync?.status === 'error' && connected && (
-        <p role="status" className="mb-5 rounded-lg border border-line bg-surface px-4 py-3 text-sm">
+        <p role="status" className="border-b border-line bg-surface px-4 py-2.5 text-sm md:px-8">
           <strong className="font-medium">Last LeetCode sync failed.</strong>{' '}
           <span className="text-muted">You’re seeing the last saved data. {d.last_sync.error}</span>
         </p>
       )}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="space-y-4">
-          {!connected && <Setup />}
-          {planned > 0 && (
-            <div>
-              <div className="mb-2 flex items-baseline justify-between text-sm">
-                <span className="font-medium">
-                  {done >= planned ? 'All done for today' : `${formatMinutes(planned - done)} left`}
-                </span>
-                <span className="text-muted">
-                  {formatMinutes(done)} of {formatMinutes(planned)}
-                </span>
-              </div>
-              <TimeBar tasks={tasks} />
-            </div>
-          )}
-          {tasks.length > 0 ? (
-            <Panel>
-              <ul className="divide-y divide-line">
-                {tasks.map((t) => (
-                  <TaskRow key={t.id} task={t} editable />
-                ))}
-              </ul>
-            </Panel>
-          ) : (
-            connected && (
-              <Panel className="px-4 py-8 text-center text-sm text-muted">
-                Nothing planned today. Add a task below or pick a problem to get ahead.
-              </Panel>
-            )
-          )}
-          <AddTask date={d.date} />
-        </div>
-        <aside className="space-y-8">
-          <Streak days={d.streak} />
-          {connected && <NextPicks />}
-          {connected && <SyncStatus last={d.last_sync} />}
-        </aside>
+      <div className={`ruled ${rest.length > 0 ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
+        <section className="flex flex-col justify-center px-4 py-6 md:px-8 md:py-8">
+          {!connected && !now ? <Setup /> : now ? <UpNext key={now.id} task={now} /> : <AllDone any={day.done > 0} />}
+        </section>
+        {rest.length > 0 && (
+          <section>
+            <SectionTitle aside={`${tasks.length - todo.length} of ${tasks.length} finished`}>
+              {later.length > 0 ? 'After that' : 'Finished'}
+            </SectionTitle>
+            <ul className="divide-y divide-line">
+              {rest.map((t) => (
+                <TaskRow key={t.id} task={t} editable />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div className="border-t border-line bg-surface">
+        {ahead.length > 0 && (
+          <Fold title="Rest of the week" aside={`${formatMinutes(totals(ahead).planned)} planned`}>
+            <Ahead tasks={ahead} />
+          </Fold>
+        )}
+        <Fold title="Add a task">
+          <div className="px-4 pb-4 md:px-8">
+            <AddTask date={d.date} />
+          </div>
+        </Fold>
+        {connected && (
+          <div className="border-t border-line px-4 py-1.5 md:hidden">
+            <SyncStatus last={d.last_sync} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const share = ({ planned, done }: { planned: number; done: number }) => (planned ? done / planned : 0)
+
+function summary(d: TodayData, todo: Task[], connected: boolean) {
+  const streak = d.streak > 1 ? ` ${d.streak} days in a row.` : ''
+  if (!connected && !d.tasks.length) return 'Let’s set up your first week.'
+  if (!d.tasks.length) return `Nothing planned today.${streak}`
+  if (!todo.length) return `All done for today.${streak}`
+  return `${todo.length} ${todo.length === 1 ? 'task' : 'tasks'}, about ${formatMinutes(totals(todo).planned)}.${streak}`
+}
+
+const linkButton =
+  'inline-flex min-h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-bg hover:opacity-85'
+
+function UpNext({ task }: { task: Task }) {
+  const update = useUpdateTask()
+  return (
+    <>
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <TrackDot color={trackColor(task.track)} />
+        {trackName(task.track)}, {formatMinutes(task.est_minutes)}
+      </p>
+      <h2 className="mt-1.5 text-3xl leading-tight md:text-4xl">{task.title}</h2>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {task.url && (
+          <a href={task.url} target="_blank" rel="noreferrer" className={linkButton}>
+            Start <ExternalLink aria-hidden className="size-4" />
+          </a>
+        )}
+        <Button
+          variant={task.url ? 'secondary' : 'primary'}
+          className="min-h-10"
+          onClick={() => update.mutate({ id: task.id, status: 'done' })}
+        >
+          <Check aria-hidden className="size-4" /> Done
+        </Button>
+        <Button
+          variant="ghost"
+          className="min-h-10"
+          onClick={() => update.mutate({ id: task.id, status: 'skipped' })}
+        >
+          <SkipForward aria-hidden className="size-4" /> Skip
+        </Button>
       </div>
     </>
   )
 }
 
-function phaseLine(d: TodayData) {
-  const n = d.days_until_contest
-  if (n === null) return PHASES[d.phase]
-  return `${PHASES[d.phase]}, ${n === 0 ? 'contest is today' : `${n} day${n === 1 ? '' : 's'} to the contest`}`
+/** Nothing left: one optional extra problem, only if asked for. */
+function AllDone({ any }: { any: boolean }) {
+  const [more, setMore] = useState(false)
+  const next = useNext(more)
+  const pick = next.data?.[0]
+  return (
+    <>
+      <h2 className="text-3xl md:text-4xl">{any ? 'That’s today done' : 'A free day'}</h2>
+      <p className="mt-1.5 text-muted">
+        {any ? 'Rest up. The next stretch is planned already.' : 'Take it off, or get a little ahead.'}
+      </p>
+      <div className="mt-5">
+        {!more && <Button onClick={() => setMore(true)}>Give me one more</Button>}
+        {more && next.isPending && <p className="text-sm text-muted">Finding one…</p>}
+        {next.isError && <ErrorNote error={next.error} retry={() => next.refetch()} />}
+        {more && next.data && !pick && <p className="text-sm text-muted">No picks yet. Sync LeetCode first.</p>}
+        {pick && (
+          <a href={pick.url} target="_blank" rel="noreferrer" className={linkButton}>
+            {pick.title} <ExternalLink aria-hidden className="size-4" />
+          </a>
+        )}
+        {pick && <p className="mt-2 text-sm text-muted">{pick.difficulty}. {pick.reason}</p>}
+      </div>
+    </>
+  )
+}
+
+function Fold({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+  return (
+    <details className="group border-t border-line first:border-t-0">
+      <summary className="flex min-h-11 list-none items-center gap-2 px-4 text-sm font-medium hover:bg-sunken md:px-8 [&::-webkit-details-marker]:hidden">
+        <ChevronDown aria-hidden className="size-4 -rotate-90 text-muted transition-transform group-open:rotate-0" />
+        {title}
+        {aside && <span className="ml-auto font-normal text-muted">{aside}</span>}
+      </summary>
+      {children}
+    </details>
+  )
+}
+
+function Ahead({ tasks }: { tasks: Task[] }) {
+  return (
+    <ul className="px-4 pb-4 md:px-8">
+      {[...groupByDate(tasks)].sort(([a], [b]) => a.localeCompare(b)).map(([date, ts]) => (
+        <li key={date} className="flex gap-4 py-1.5 text-sm">
+          <span className="w-10 shrink-0 font-medium">{formatDate(date, { weekday: 'short' })}</span>
+          <ul className="min-w-0">
+            {ts.map((t) => (
+              <li key={t.id} className="flex items-baseline gap-2">
+                <TrackDot color={trackColor(t.track)} className="size-2" />
+                <span className="min-w-0">{t.title}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      <li className="pt-1.5 text-sm">
+        <Link to="/week" className="underline underline-offset-2">Open the week</Link>
+      </li>
+    </ul>
+  )
 }
 
 function Setup() {
   return (
-    <Panel className="p-5">
-      <h2 className="font-semibold">Connect LeetCode to get your first plan</h2>
-      <p className="mt-1 mb-4 text-sm text-muted">
+    <>
+      <h2 className="text-3xl">Connect LeetCode to get your first plan</h2>
+      <p className="mt-1.5 mb-5 text-muted">
         Add your username, weekly hours and contest date. lit builds the week around them.
       </p>
-      <Link
-        to="/settings"
-        className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-sm font-medium text-bg hover:opacity-85"
-      >
+      <Link to="/settings" className={`${linkButton} self-start`}>
         Open settings
       </Link>
-    </Panel>
-  )
-}
-
-function Streak({ days }: { days: number }) {
-  return (
-    <section>
-      <SectionTitle>Streak</SectionTitle>
-      <p className="text-sm text-muted">
-        <span className="mr-1.5 text-3xl font-semibold tracking-tight text-ink">{days}</span>
-        {days === 1 ? 'day' : 'days'} in a row
-      </p>
-    </section>
-  )
-}
-
-function NextPicks() {
-  const next = useNext(true)
-  return (
-    <section>
-      <SectionTitle>What should I do next?</SectionTitle>
-      {next.isError && <ErrorNote error={next.error} retry={() => next.refetch()} />}
-      {next.isPending && <p className="text-sm text-muted">Loading…</p>}
-      {next.data?.length === 0 && <p className="text-sm text-muted">No picks yet. Sync to load the problem list.</p>}
-      <ul className="space-y-3">
-        {next.data?.map((p) => (
-          <li key={p.slug}>
-            <a href={p.url} target="_blank" rel="noreferrer" className="group block">
-              <span className="font-medium group-hover:underline">{p.title}</span>
-              <span className="block text-sm text-muted">
-                {p.difficulty}. {p.reason}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function SyncStatus({ last }: { last: SyncRun | null }) {
-  const sync = useSync()
-  return (
-    <section>
-      <SectionTitle>LeetCode</SectionTitle>
-      <p className="mb-2 text-sm text-muted">
-        {last?.status === 'running'
-          ? `Sync started ${timeAgo(last.started_at)} and hasn’t finished`
-          : last?.status === 'error'
-            ? `Last tried ${timeAgo(last.started_at)}`
-            : last ? `Synced ${timeAgo(last.finished_at ?? last.started_at)}` : 'Not synced yet'}
-      </p>
-      <Button onClick={() => sync.mutate()} disabled={sync.isPending}>
-        <RefreshCw aria-hidden className={`size-4 ${sync.isPending ? 'animate-spin' : ''}`} />
-        {sync.isPending ? 'Syncing…' : 'Sync now'}
-      </Button>
-      {sync.isError && <p role="alert" className="mt-2 text-sm text-danger">{sync.error.message}</p>}
-    </section>
+    </>
   )
 }

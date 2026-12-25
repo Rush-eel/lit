@@ -2,12 +2,15 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #f6f7f8;
-  --surface: #ffffff;
-  --sunken: #eceef0;
-  --line: #e1e4e8;
-  --ink: #16181d;
-  --muted: #5f6470;
+  --bg: #faf3e2;
+  --surface: #fdf9ee;
+  --sunken: #f8eed6;
+  --line: #e2ca94;
+  --now: #f8e6bf;
+  --band: #f1d9a5;
+  --ink: #3d0a1e;
+  --muted: #7a5360;
+  --accent: #c07f0a;
   --danger: #b42318;
   --good: #0a7d5e;
   --t-coding: #2f5bd7;
@@ -15,16 +18,30 @@
   --t-stats: #0a7d5e;
   --t-brain: #e56aa3;
   --t-math: #8a5a00;
+  /* The desert: sky, sun, then dunes from the horizon to the front. */
+  --sky: linear-gradient(#f9ecca, #f6d9a2);
+  --sun: #e8913a;
+  --dune-1: #efcf93;
+  --dune-2: #e2b873;
+  --dune-3: #dfa95f;
+  --dune-4: #c98a48;
+  --dune-5: #b06a3c;
+  --figure: #3d0a1e;
+  --sand: #b8505a;
+  --sand-shade: #7c2138;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101114;
-    --surface: #17181b;
-    --sunken: #212327;
-    --line: #2a2d33;
-    --ink: #ecedf0;
-    --muted: #9da1ac;
+    --bg: #1a1014;
+    --surface: #22161b;
+    --sunken: #2d1f25;
+    --line: #4a343b;
+    --now: #3d2a26;
+    --band: #46302a;
+    --ink: #f8ecd4;
+    --muted: #c0a69e;
+    --accent: #e0a344;
     --danger: #ff8a7a;
     --good: #3fbf97;
     --t-coding: #5f7df0;
@@ -32,16 +49,30 @@
     --t-stats: #128c6e;
     --t-brain: #e0679f;
     --t-math: #a8801c;
+    --sky: linear-gradient(#1c1430, #4d2b4a);
+    --sun: #f3e3bd;
+    --dune-1: #5b3548;
+    --dune-2: #4a2a3d;
+    --dune-3: #44263a;
+    --dune-4: #351c2e;
+    --dune-5: #26131f;
+    --figure: #f0cf96;
+    --sand: #d88a5a;
+    --sand-shade: #a85a40;
   }
 }
 
 @theme inline {
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
   --color-line: var(--line);
+  --color-now: var(--now);
+  --color-band: var(--band);
+  --color-accent: var(--accent);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
@@ -53,7 +84,7 @@
     background: var(--bg);
     color: var(--ink);
     font-size: 15px;
-    line-height: 1.5;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
   button:not(:disabled),
@@ -68,6 +99,36 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 450;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Panels that share 1px rules: the gap shows the line colour behind the cells. */
+@utility ruled {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  & > * {
+    background-color: var(--surface);
+    min-width: 0;
+  }
+}
+
+/* Night sky only. */
+@utility stars {
+  @media (prefers-color-scheme: dark) {
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, #f8ecd4, transparent),
+      radial-gradient(1px 1px at 90px 70px, #f8ecd4, transparent),
+      radial-gradient(1px 1px at 160px 20px, #f8ecd4, transparent),
+      radial-gradient(1.5px 1.5px at 210px 100px, #f8ecd4, transparent);
+    background-size: 240px 130px;
+    opacity: 0.6;
   }
 }
 

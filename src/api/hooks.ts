@@ -23,10 +23,12 @@ export const useSettings = () =>
 export const useToday = (planReady: boolean) =>
   useQuery({
     queryKey: ['today', planReady],
-    queryFn: async () => {
+    queryFn: async ({ client }) => {
       const today = await api<Today>('/today')
       if (!planReady) return today
-      const plan = await api<Plan>(`/plans/${weekStart(today.date)}`)
+      const monday = weekStart(today.date)
+      const plan = await api<Plan>(`/plans/${monday}`)
+      client.setQueryData(['plan', monday], plan)
       return { ...today, tasks: plan.tasks.filter((t) => t.date === today.date) }
     },
   })

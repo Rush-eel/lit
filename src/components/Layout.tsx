@@ -1,6 +1,7 @@
 import { CalendarDays, ChartNoAxesColumn, Columns3, ListChecks, Route, Settings as Gear } from 'lucide-react'
-import { useTaskEditError } from '../api/hooks'
+import { useSettings, useTaskEditError, useToday } from '../api/hooks'
 import { NavLink, Outlet } from 'react-router'
+import { SyncStatus } from './SyncStatus'
 
 const NAV = [
   { to: '/', label: 'Today', icon: ListChecks },
@@ -12,38 +13,49 @@ const NAV = [
 ]
 
 export function Logo() {
+  return <span className="font-serif text-3xl tracking-tight">lit</span>
+}
+
+/** Contest countdown and sync state, out of the way at the foot of the sidebar. */
+function SideStatus() {
+  const settings = useSettings()
+  const connected = !!settings.data?.leetcode_username
+  const today = useToday(connected)
+  if (!settings.data || !today.data) return null
+  const n = today.data.days_until_contest
   return (
-    <span className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight">
-      <span aria-hidden className="flex h-5 items-end gap-0.5">
-        <span className="h-5 w-1.5 rounded-[2px]" style={{ background: 'var(--t-coding)' }} />
-        <span className="h-3.5 w-1.5 rounded-[2px]" style={{ background: 'var(--t-probability)' }} />
-        <span className="h-2.5 w-1.5 rounded-[2px]" style={{ background: 'var(--t-stats)' }} />
-      </span>
-      lit
-    </span>
+    <div className="mt-auto hidden border-t border-line px-5 py-4 md:block">
+      {n !== null && n >= 0 && (
+        <p className="mb-3 text-sm text-muted">
+          <span className="block font-serif text-3xl text-ink">{n === 0 ? 'Today' : `${n} day${n === 1 ? '' : 's'}`}</span>
+          {n === 0 ? 'is the contest' : 'to the contest'}
+        </p>
+      )}
+      {connected && <SyncStatus last={today.data.last_sync} />}
+    </div>
   )
 }
 
 export function Layout() {
   const editError = useTaskEditError()
   return (
-    <div className="min-h-dvh md:pl-52">
+    <div className="min-h-dvh md:pl-48">
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-52 md:border-t-0 md:border-r md:p-3"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-48 md:flex-col md:border-t-0 md:border-r md:bg-bg"
       >
-        <div className="hidden px-3 pt-2 pb-5 md:block">
+        <div className="hidden px-5 pt-4 pb-5 md:block">
           <Logo />
         </div>
-        <ul className="flex md:flex-col md:gap-0.5">
+        <ul className="flex md:flex-col">
           {NAV.map(({ to, label, icon: Icon }) => (
-            <li key={to} className="min-w-0 flex-1">
+            <li key={to} className="min-w-0 flex-1 md:flex-none">
               <NavLink
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium md:flex-row md:gap-2.5 md:rounded-lg md:px-3 md:py-1.5 md:text-sm ${
-                    isActive ? 'text-ink md:bg-sunken' : 'text-muted hover:text-ink'
+                  `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium md:flex-row md:gap-2.5 md:border-l-[3px] md:px-[17px] md:py-2 md:text-sm ${
+                    isActive ? 'text-ink md:border-accent md:bg-band' : 'text-muted hover:text-ink md:border-transparent'
                   }`
                 }
               >
@@ -53,14 +65,15 @@ export function Layout() {
             </li>
           ))}
         </ul>
+        <SideStatus />
       </nav>
-      <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-16">
+      <main className="flex min-h-dvh flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </main>
       {editError && (
         <p
           role="alert"
-          className="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md rounded-lg border border-line bg-surface px-4 py-3 text-sm shadow-lg md:bottom-6"
+          className="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md rounded-md border border-line bg-surface px-4 py-3 text-sm shadow-lg md:bottom-6"
         >
           <strong className="font-medium">That change wasn’t saved.</strong> {editError.message}
         </p>
