@@ -1,13 +1,13 @@
-import { Check, ChevronDown, ExternalLink, SkipForward } from 'lucide-react'
+import { Check, ChevronDown, ExternalLink, Pencil, SkipForward, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useNext, usePlan, useSettings, useToday, useUpdateTask } from '../api/hooks'
+import { useDeleteTask, useNext, usePlan, useSettings, useToday, useUpdateTask } from '../api/hooks'
 import type { Task, Today as TodayData } from '../api/types'
 import { AddTask } from '../components/AddTask'
 import { DuneScene } from '../components/Dunes'
 import { SyncStatus } from '../components/SyncStatus'
-import { TaskRow } from '../components/TaskRow'
-import { Button, ErrorNote, Loading, SectionTitle, TrackDot } from '../components/ui'
+import { TaskEditor, TaskRow } from '../components/TaskRow'
+import { Button, ErrorNote, IconButton, Loading, SectionTitle, TrackDot } from '../components/ui'
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
 import { byOrder, groupByDate, totals } from '../lib/tasks'
 import { trackColor, trackName } from '../lib/tracks'
@@ -111,6 +111,14 @@ const linkButton =
 
 function UpNext({ task }: { task: Task }) {
   const update = useUpdateTask()
+  const remove = useDeleteTask()
+  const [editing, setEditing] = useState(false)
+  if (editing)
+    return (
+      <ul className="-mx-4">
+        <TaskEditor task={task} close={() => setEditing(false)} />
+      </ul>
+    )
   return (
     <>
       <p className="flex items-center gap-2 text-sm text-muted">
@@ -131,13 +139,22 @@ function UpNext({ task }: { task: Task }) {
         >
           <Check aria-hidden className="size-4" /> Done
         </Button>
-        <Button
-          variant="ghost"
-          className="min-h-10"
-          onClick={() => update.mutate({ id: task.id, status: 'skipped' })}
-        >
-          <SkipForward aria-hidden className="size-4" /> Skip
-        </Button>
+        {task.kind === 'custom' ? (
+          <Button variant="ghost" className="min-h-10" onClick={() => remove.mutate(task.id)}>
+            <Trash2 aria-hidden className="size-4" /> Delete
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            className="min-h-10"
+            onClick={() => update.mutate({ id: task.id, status: 'skipped' })}
+          >
+            <SkipForward aria-hidden className="size-4" /> Skip
+          </Button>
+        )}
+        <IconButton label={`Edit ${task.title}`} className="size-10" onClick={() => setEditing(true)}>
+          <Pencil className="size-4" />
+        </IconButton>
       </div>
     </>
   )

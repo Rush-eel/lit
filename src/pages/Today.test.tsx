@@ -23,6 +23,11 @@ it('puts the first open task up front and moves on when it is done', async () =>
   expect(screen.getByText('Tomorrow').closest('details')).not.toHaveAttribute('open')
 
   const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Edit First' }))
+  expect(screen.getByRole('form', { name: 'Edit First' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+
   await user.click(screen.getByRole('button', { name: 'Done' }))
   expect(await screen.findByRole('heading', { name: 'Second' })).toBeInTheDocument()
   await waitFor(() => expect(api.patches()).toEqual([{ path: '/api/tasks/902', body: { status: 'done' } }]))

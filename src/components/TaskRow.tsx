@@ -101,7 +101,7 @@ export function TaskRow({
   )
 }
 
-function TaskEditor({
+export function TaskEditor({
   task,
   orderFor,
   close,
