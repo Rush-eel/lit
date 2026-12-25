@@ -16,19 +16,20 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
-import { ArrowRightLeft, ChevronLeft, ChevronRight, ExternalLink, RotateCcw } from 'lucide-react'
+import { ArrowRightLeft, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePlan, useRegenerate, useSettings, useTasks, useToday, useUpdateTask } from '../api/hooks'
 import type { Focus, Plan, Task } from '../api/types'
+import { PlanWeekButton } from '../components/PlanWeekButton'
+import { TaskChip } from '../components/TaskChip'
 import { TaskCheck } from '../components/TaskRow'
-import { Button, ErrorNote, Loading, PageHeader, Panel, SectionTitle, TrackDot } from '../components/ui'
+import { Button, ErrorNote, Loading, PageHeader, SectionTitle, TrackDot } from '../components/ui'
+import { isPlanned } from '../lib/calendar'
 import { addDays, formatDate, formatMinutes, weekDays, weekStart } from '../lib/dates'
 import { groupByDate, minutesByTrack, totals } from '../lib/tasks'
 import { PHASES, trackColor, trackName } from '../lib/tracks'
-import { moveTo, splitReason, weekRange } from '../lib/week'
-
-const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s))
+import { isDate, moveTo, splitReason, weekName, weekRange } from '../lib/week'
 
 export function Week() {
   const { monday: param } = useParams()
@@ -45,7 +46,7 @@ export function Week() {
   const from = monday ?? ''
   const to = monday ? addDays(monday, 6) : ''
   const loose = useTasks(from, to, !!monday && (!connected || future))
-  const planEnabled = connected && valid && !!monday && !!todayDate && (!future || !!loose.data?.some((t) => t.plan_id !== null))
+  const planEnabled = connected && valid && !!monday && !!todayDate && (!future || (!!loose.data && isPlanned(loose.data)))
   const plan = usePlan(planEnabled ? monday : undefined)
   // The same query again, for a past week that never had a plan: its custom tasks still show.
   const unplanned = useTasks(from, to, !!monday && plan.data === null)
@@ -59,16 +60,18 @@ export function Week() {
   const error = settings.error ?? today.error ?? plan.error ?? loose.error ?? unplanned.error
   if (error)
     return (
-      <ErrorNote
-        error={error}
-        retry={() => {
-          settings.refetch()
-          today.refetch()
-          plan.refetch()
-          loose.refetch()
-          unplanned.refetch()
-        }}
-      />
+      <div className="p-4 md:p-6">
+        <ErrorNote
+          error={error}
+          retry={() => {
+            settings.refetch()
+            today.refetch()
+            plan.refetch()
+            loose.refetch()
+            unplanned.refetch()
+          }}
+        />
+      </div>
     )
   if (!settings.data || !todayDate || !monday || (future && !loose.data) || (planEnabled && plan.data === undefined))
     return <Loading />
@@ -78,6 +81,9 @@ export function Week() {
 
   return <WeekView monday={monday} today={todayDate} connected={connected} plan={planData} tasks={tasks} />
 }
+
+/** A full-width strip under the header, for notes and confirmations. */
+const strip = 'border-b border-line bg-sunken px-4 py-2.5 text-sm md:px-6'
 
 function WeekView({
   monday,
@@ -96,30 +102,34 @@ function WeekView({
   const past = monday < thisWeek
   const future = monday > thisWeek
   const [confirming, setConfirming] = useState(false)
-  const planNow = useRegenerate()
   const sub = plan ? PHASES[plan.phase] : !connected || future ? 'Not planned yet' : 'No plan for this week'
 
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <PageHeader title={weekRange(monday, today.slice(0, 4))} sub={sub}>
         <NavLinkIcon to={`/week/${addDays(monday, -7)}`} label="Previous week">
           <ChevronLeft className="size-4" />
-        </NavLinkIcon>
-        <NavLinkIcon to={`/week/${addDays(monday, 7)}`} label="Next week">
-          <ChevronRight className="size-4" />
         </NavLinkIcon>
         <Link
           to="/week"
           aria-disabled={monday === thisWeek}
           tabIndex={monday === thisWeek ? -1 : undefined}
-          className={`inline-flex min-h-9 items-center rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:bg-sunken max-sm:min-h-10 ${
+          className={`inline-flex min-h-9 items-center rounded-md border border-line bg-surface px-3 text-sm font-medium hover:bg-sunken max-sm:min-h-10 ${
             monday === thisWeek ? 'pointer-events-none opacity-50' : ''
           }`}
         >
           This week
         </Link>
+        <NavLinkIcon to={`/week/${addDays(monday, 7)}`} label="Next week">
+          <ChevronRight className="size-4" />
+        </NavLinkIcon>
         {connected && (plan ? !past : monday === thisWeek) && (
-          <Button className="max-sm:min-h-10" onClick={() => setConfirming(true)} aria-expanded={confirming}>
+          <Button
+            variant="primary"
+            className="max-sm:min-h-10"
+            onClick={() => setConfirming(true)}
+            aria-expanded={confirming}
+          >
             <RotateCcw aria-hidden className="size-4" /> Regenerate
           </Button>
         )}
@@ -128,39 +138,39 @@ function WeekView({
       {confirming && <ConfirmRegenerate monday={monday} current={!future} close={() => setConfirming(false)} />}
       {!connected && <Setup />}
       {connected && !plan && (
-        <div className="mb-6 space-y-3 text-sm text-muted">
-          <p>
+        <div className={`${strip} flex flex-wrap items-center gap-x-4 gap-y-2`}>
+          <p className="text-muted">
             {future
               ? 'lit plans a week when it starts, from your progress by then. You can also plan it now.'
               : 'This week has no plan. Plans are made from the week they start.'}
           </p>
-          {future && (
-            <Button className="text-ink max-sm:min-h-10" onClick={() => planNow.mutate(monday)} disabled={planNow.isPending}>
-              {planNow.isPending ? 'Planning…' : 'Plan this week now'}
-            </Button>
-          )}
-          {planNow.isError && <ErrorNote error={planNow.error} />}
+          {future && <PlanWeekButton monday={monday} label="Plan this week now" />}
         </div>
       )}
       {future && plan && (
-        <p className="mb-6 text-sm text-muted">
+        <p className={`${strip} text-muted`}>
           Planned ahead from your progress so far. Regenerate when the week starts to pick up new solves.
         </p>
       )}
 
       {plan && (
-        <div className="mb-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="ruled border-b border-line lg:grid-cols-[minmax(0,1fr)_18rem]">
           <FocusList focus={plan.focus} />
           <TrackMinutes tasks={tasks} />
         </div>
       )}
 
-      {tasks.length > 0 || !past ? (
-        <Board monday={monday} today={today} tasks={tasks} />
-      ) : (
-        <Panel className="px-4 py-8 text-center text-sm text-muted">Nothing was planned this week.</Panel>
-      )}
-    </>
+      <div className="flex flex-1 flex-col gap-3 p-3 md:p-4">
+        {tasks.length > 0 || !past ? (
+          <Board monday={monday} today={today} tasks={tasks} />
+        ) : (
+          <p className="rounded-md border border-line bg-surface px-4 py-6 text-center text-sm text-muted">
+            Nothing was planned this week.
+          </p>
+        )}
+        <Ahead monday={addDays(monday, 7)} thisWeek={thisWeek} connected={connected} />
+      </div>
+    </div>
   )
 }
 
@@ -170,7 +180,7 @@ function NavLinkIcon({ to, label, children }: { to: string; label: string; child
       to={to}
       aria-label={label}
       title={label}
-      className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-sunken hover:text-ink max-sm:size-10"
+      className="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-surface text-muted transition-colors hover:bg-sunken hover:text-ink max-sm:size-10"
     >
       {children}
     </Link>
@@ -179,30 +189,30 @@ function NavLinkIcon({ to, label, children }: { to: string; label: string; child
 
 function Setup() {
   return (
-    <Panel className="mb-8 p-5">
-      <h2 className="font-semibold">Connect LeetCode to plan your week</h2>
-      <p className="mt-1 mb-4 text-sm text-muted">
-        lit plans the week from your solved problems, so it needs your username first. Your own tasks show below.
-      </p>
+    <div className={`${strip} flex flex-wrap items-center gap-x-4 gap-y-2`}>
+      <div>
+        <h2 className="font-sans text-sm font-semibold tracking-normal">Connect LeetCode to plan your week</h2>
+        <p className="text-muted">lit plans the week from your solved problems. Your own tasks show below.</p>
+      </div>
       <Link
         to="/settings"
-        className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-sm font-medium text-bg hover:opacity-85"
+        className="inline-flex min-h-9 items-center rounded-md bg-ink px-3 text-sm font-medium text-bg hover:opacity-85 max-sm:min-h-10"
       >
         Open settings
       </Link>
-    </Panel>
+    </div>
   )
 }
 
 function ConfirmRegenerate({ monday, current, close }: { monday: string; current: boolean; close: () => void }) {
   const regen = useRegenerate()
   return (
-    <div role="group" aria-label="Regenerate plan" className="mb-6 rounded-xl bg-sunken px-4 py-3">
-      <p className="text-sm">
+    <div role="group" aria-label="Regenerate plan" className={`${strip} flex flex-wrap items-center gap-x-4 gap-y-2`}>
+      <p>
         Replace the unfinished planned tasks{current ? ' from today on' : ''}?{' '}
         <span className="text-muted">Done tasks and tasks you added yourself stay.</span>
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="primary"
           className="max-sm:min-h-10"
@@ -225,68 +235,155 @@ function ConfirmRegenerate({ monday, current, close }: { monday: string; current
 }
 
 function FocusList({ focus }: { focus: Focus[] }) {
+  if (focus.length === 0) return <p className="px-4 py-2.5 text-sm text-muted md:px-6">No focus topics this week.</p>
+  // Flex rather than grid: wrapped rows stretch to the edge, so no empty cell shows the rule colour.
   return (
-    <section>
-      <SectionTitle>Focus this week</SectionTitle>
-      {focus.length === 0 ? (
-        <p className="text-sm text-muted">No focus topics this week.</p>
-      ) : (
-        <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-          {focus.map((f) => {
-            const { name, detail } = splitReason(f.reason)
-            return (
-              <li key={`${f.track}-${f.topic_id}`} className="flex gap-2.5">
-                <TrackDot color={trackColor(f.track)} className="mt-[0.45rem] size-2" />
-                <div className="min-w-0">
-                  <h3 className="font-medium leading-snug">{name}</h3>
-                  <p className="text-sm text-muted">
-                    {trackName(f.track)}
-                    {detail && ` · ${detail}`}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </section>
+    <div>
+      <ul aria-label="Focus this week" className="flex h-full flex-wrap gap-px bg-line">
+        {focus.map((f) => {
+          const { name, detail } = splitReason(f.reason)
+          return (
+            <li key={`${f.track}-${f.topic_id}`} className="flex min-w-0 flex-1 basis-52 gap-2 bg-surface px-4 py-2.5 md:px-5">
+              <TrackDot color={trackColor(f.track)} className="mt-[0.4rem] size-2 rounded-[2px]" />
+              <div className="min-w-0">
+                <h3 className="text-sm leading-snug font-semibold">{name}</h3>
+                <p className="text-xs text-muted">
+                  {[trackName(f.track), detail.replaceAll(' · ', ', ')].filter(Boolean).join(', ')}
+                </p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
 function TrackMinutes({ tasks }: { tasks: Task[] }) {
   const rows = minutesByTrack(tasks)
-  const all = totals(tasks)
+  if (rows.length === 0) return <p className="px-4 py-2.5 text-sm text-muted md:px-5">Nothing planned yet.</p>
   return (
-    <section>
-      <SectionTitle aside={all.planned > 0 && `${formatMinutes(all.done)} of ${formatMinutes(all.planned)}`}>
-        Time by track
+    <section aria-label="Time by track" className="px-4 py-2.5 md:px-5">
+      <ul className="space-y-1">
+        {rows.map((r) => (
+          <li key={r.track ?? 'personal'} className="grid grid-cols-[6.5rem_1fr_3.25rem] items-center gap-2.5 text-[13px]">
+            <span className="truncate">{trackName(r.track)}</span>
+            <span
+              role="img"
+              aria-label={`${trackName(r.track)}: ${formatMinutes(r.done)} of ${formatMinutes(r.planned)} done`}
+              className="h-1.5 overflow-hidden rounded-[2px]"
+              style={{ background: `color-mix(in srgb, ${trackColor(r.track)} 18%, var(--surface))` }}
+            >
+              <span
+                className="block h-full transition-[width] duration-300"
+                style={{ width: `${(r.done / r.planned) * 100}%`, background: trackColor(r.track) }}
+              />
+            </span>
+            <span className="text-right text-muted tabular-nums">{formatMinutes(r.planned)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/* ---------- The weeks after ---------- */
+
+/** Next week, and the week after only when asked for. */
+function Ahead({ monday, thisWeek, connected }: { monday: string; thisWeek: string; connected: boolean }) {
+  const [more, setMore] = useState(false)
+  const after = addDays(monday, 7)
+  return (
+    <>
+      <Preview monday={monday} thisWeek={thisWeek} connected={connected} />
+      {more && <Preview monday={after} thisWeek={thisWeek} connected={connected} />}
+      <Button
+        variant="ghost"
+        className="self-start max-sm:min-h-10"
+        aria-expanded={more}
+        onClick={() => setMore(!more)}
+      >
+        <ChevronDown aria-hidden className={`size-4 transition-transform ${more ? 'rotate-180' : ''}`} />
+        {more ? 'Hide the week after' : 'Show the week after'}
+      </Button>
+    </>
+  )
+}
+
+/** A week at a glance. Reads its tasks only, so looking never creates the week's plan. */
+function Preview({ monday, thisWeek, connected }: { monday: string; thisWeek: string; connected: boolean }) {
+  const query = useTasks(monday, addDays(monday, 6))
+  const all = query.data ?? []
+  const shown = all.filter((t) => t.status !== 'skipped')
+  const byDate = groupByDate(shown)
+  const days = weekDays(monday)
+  const total = totals(shown).planned
+  const name = weekName(monday, thisWeek)
+  const unplanned = connected && monday > thisWeek && !!query.data && !isPlanned(all)
+
+  return (
+    <section className="overflow-hidden rounded-md border border-line bg-surface">
+      <SectionTitle aside={total > 0 && `${formatMinutes(total)} planned`}>
+        <Link to={`/week/${monday}`} className="hover:underline">
+          {name}
+        </Link>
+        {name !== weekRange(monday, thisWeek.slice(0, 4)) && (
+          <span className="ml-2.5 font-sans text-sm tracking-normal text-muted">{weekRange(monday, thisWeek.slice(0, 4))}</span>
+        )}
       </SectionTitle>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted">Nothing planned yet.</p>
+      {query.isError ? (
+        <div className="p-3">
+          <ErrorNote error={query.error} retry={() => query.refetch()} />
+        </div>
+      ) : !query.data ? (
+        <p role="status" className="px-4 py-3 text-sm text-muted">
+          Loading…
+        </p>
       ) : (
-        <ul className="space-y-2.5">
-          {rows.map((r) => (
-            <li key={r.track ?? 'personal'}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span>{trackName(r.track)}</span>
-                <span className="text-muted tabular-nums">
-                  {formatMinutes(r.done)} of {formatMinutes(r.planned)}
-                </span>
+        <>
+          {unplanned && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2 text-sm md:px-5">
+              <span className="text-muted">Not planned yet</span>
+              <PlanWeekButton monday={monday} />
+            </div>
+          )}
+          {(shown.length > 0 || !unplanned) && (
+            <>
+              <div className="hidden gap-px bg-line sm:grid sm:grid-cols-7">
+                {days.map((d) => {
+                  const ts = byDate.get(d) ?? []
+                  return (
+                    <div key={d} className="min-w-0 space-y-0.5 bg-surface px-2 pt-1.5 pb-2">
+                      <p className="text-xs text-muted">{formatDate(d, { weekday: 'short', day: 'numeric' })}</p>
+                      {ts.slice(0, ts.length > 3 ? 2 : 3).map((t) => (
+                        <TaskChip key={t.id} task={t} />
+                      ))}
+                      {ts.length > 3 && <p className="text-xs text-muted">+{ts.length - 2} more</p>}
+                    </div>
+                  )
+                })}
               </div>
-              <div
-                role="img"
-                aria-label={`${trackName(r.track)}: ${formatMinutes(r.done)} of ${formatMinutes(r.planned)} done`}
-                className="mt-1 h-1.5 overflow-hidden rounded-full"
-                style={{ background: `color-mix(in srgb, ${trackColor(r.track)} 18%, var(--sunken))` }}
-              >
-                <div
-                  className="h-full rounded-full transition-[width] duration-300"
-                  style={{ width: `${(r.done / r.planned) * 100}%`, background: trackColor(r.track) }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+              <ul className="divide-y divide-line sm:hidden">
+                {days
+                  .filter((d) => byDate.has(d))
+                  .map((d) => (
+                    <li key={d} className="flex gap-3 px-4 py-2 text-sm">
+                      <span className="w-14 shrink-0 text-muted">{formatDate(d, { weekday: 'short', day: 'numeric' })}</span>
+                      <ul className="min-w-0 space-y-0.5">
+                        {(byDate.get(d) ?? []).map((t) => (
+                          <li key={t.id} className={`flex items-baseline gap-2 ${t.status === 'done' ? 'text-muted line-through' : ''}`}>
+                            <TrackDot color={trackColor(t.track)} className="size-2 rounded-[2px]" />
+                            <span className="min-w-0">{t.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                {shown.length === 0 && <li className="px-4 py-2 text-sm text-muted">Nothing planned</li>}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </section>
   )
@@ -369,7 +466,7 @@ function Board({ monday, today, tasks }: { monday: string; today: string; tasks:
   }
 
   return (
-    <section aria-label="Days">
+    <section aria-label="Days" className="flex flex-1 flex-col overflow-hidden rounded-md border border-line">
       <DndContext
         sensors={sensors}
         collisionDetection={collision}
@@ -384,7 +481,7 @@ function Board({ monday, today, tasks }: { monday: string; today: string; tasks:
         onDragEnd={onDragEnd}
         onDragCancel={() => setActiveId(null)}
       >
-        <div className="grid gap-2 lg:grid-cols-7 lg:gap-1.5">
+        <div className="grid flex-1 gap-px bg-line lg:min-h-[26rem] lg:grid-cols-7">
           {days.map((d) => (
             <DayColumn
               key={d}
@@ -397,9 +494,7 @@ function Board({ monday, today, tasks }: { monday: string; today: string; tasks:
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={null}>
-          {active && <CardBody task={active} lifted />}
-        </DragOverlay>
+        <DragOverlay dropAnimation={null}>{active && <CardBody task={active} lifted />}</DragOverlay>
       </DndContext>
     </section>
   )
@@ -424,42 +519,46 @@ function DayColumn({
   const isToday = date === today
   const past = date < today
   const { planned } = totals(tasks)
-  const dragging = activeId !== null
   return (
     <div
       ref={setNodeRef}
       aria-label={formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}
       role="group"
-      className={`flex flex-col rounded-xl p-1.5 transition-colors lg:min-h-48 ${
-        isOver ? 'bg-sunken ring-2 ring-ink/25 ring-inset' : dragging ? 'bg-sunken/60' : ''
-      }`}
+      className="flex min-w-0 flex-col bg-surface"
     >
-      <div className={`flex items-center justify-between gap-2 px-1.5 pt-0.5 pb-2 ${past ? 'text-muted' : ''}`}>
-        <span className="flex items-baseline gap-1.5 text-sm">
-          <span className={isToday ? 'font-semibold' : 'font-medium'}>
-            <span className="lg:hidden">{formatDate(date, { weekday: 'long' })}</span>
-            <span className="hidden lg:inline">{formatDate(date, { weekday: 'short' })}</span>
-          </span>
-          <span
-            className={`tabular-nums ${
-              isToday ? 'rounded-md bg-ink px-1.5 font-semibold text-bg' : past ? '' : 'text-muted'
-            }`}
-          >
-            {formatDate(date, { day: 'numeric' })}
-          </span>
-          {isToday && <span className="sr-only">(today)</span>}
+      <div
+        className={`flex items-baseline gap-1.5 px-3 py-1.5 ${tasks.length > 0 ? 'border-b border-line' : 'lg:border-b lg:border-line'} ${isToday ? 'bg-ink text-bg' : 'bg-sunken'}`}
+      >
+        <span className="text-sm font-semibold">
+          <span className="lg:hidden">{formatDate(date, { weekday: 'long' })}</span>
+          <span className="hidden lg:inline">{formatDate(date, { weekday: 'short' })}</span>
         </span>
-        {planned > 0 && <span className="text-xs text-muted tabular-nums">{formatMinutes(planned)}</span>}
+        <span className="font-serif text-xl leading-none tabular-nums">{formatDate(date, { day: 'numeric' })}</span>
+        {isToday && <span className="sr-only">(today)</span>}
+        {planned > 0 && (
+          <span className={`ml-auto text-xs tabular-nums ${isToday ? 'opacity-80' : 'text-muted'}`}>
+            {formatMinutes(planned)}
+          </span>
+        )}
+        {tasks.length === 0 && (
+          <span className={`ml-auto text-sm lg:hidden ${isToday ? 'opacity-80' : 'text-muted'}`}>Free</span>
+        )}
       </div>
-      {tasks.length > 0 ? (
-        <ul className={`space-y-1.5 ${past ? 'opacity-60' : ''}`}>
-          {tasks.map((t) => (
-            <DraggableCard key={t.id} task={t} days={days} move={move} hidden={t.id === activeId} />
-          ))}
-        </ul>
-      ) : (
-        <p className="px-1.5 pb-1 text-xs text-muted lg:pt-1">{past ? 'Nothing' : 'Free'}</p>
-      )}
+      <div
+        className={`flex-1 p-1.5 transition-colors lg:p-2 ${tasks.length === 0 ? 'max-lg:hidden' : ''} ${
+          isOver ? 'bg-band ring-2 ring-ink/25 ring-inset' : isToday ? 'bg-now' : past ? 'bg-sunken' : ''
+        }`}
+      >
+        {tasks.length > 0 ? (
+          <ul className="space-y-1.5">
+            {tasks.map((t) => (
+              <DraggableCard key={t.id} task={t} days={days} move={move} hidden={t.id === activeId} />
+            ))}
+          </ul>
+        ) : (
+          <p className="px-1.5 py-0.5 text-sm text-muted max-lg:hidden">Free</p>
+        )}
+      </div>
     </div>
   )
 }
@@ -485,8 +584,8 @@ function DraggableCard({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      aria-label={`${task.title}, ${formatMinutes(task.est_minutes)}`}
-      className={`touch-manipulation rounded-lg ${hidden ? 'opacity-30' : ''}`}
+      aria-label={`${task.title}, ${trackName(task.track)}, ${formatMinutes(task.est_minutes)}`}
+      className={`touch-manipulation rounded-[4px] ${hidden ? 'opacity-30' : ''}`}
     >
       <CardBody task={task} days={days} move={move} />
     </li>
@@ -508,9 +607,11 @@ function CardBody({
   const skipped = task.status === 'skipped'
   return (
     <div
-      className={`flex cursor-grab gap-2 rounded-lg bg-surface py-2 pr-1 pl-2.5 lg:gap-1.5 lg:pl-2 ring-1 ring-line/70 select-none ${
-        lifted ? 'cursor-grabbing shadow-lg ring-line' : 'shadow-[0_1px_2px_rgb(0_0_0/0.04)]'
+      title={trackName(task.track)}
+      className={`flex cursor-grab gap-2 rounded-[4px] border border-l-[3px] border-line bg-surface py-1.5 pr-1 pl-2 select-none lg:gap-1.5 ${
+        lifted ? 'cursor-grabbing shadow-lg' : ''
       }`}
+      style={{ borderLeftColor: trackColor(task.track) }}
     >
       <div className="pt-px">
         <TaskCheck task={task} />
@@ -518,8 +619,8 @@ function CardBody({
       <div className="min-w-0 flex-1">
         <p
           className={`text-sm leading-snug break-words lg:text-[13px] ${
-            done || skipped ? 'text-muted' : ''
-          } ${skipped ? 'line-through' : ''}`}
+            done || skipped ? 'text-muted line-through' : 'font-medium'
+          }`}
         >
           {task.title}
         </p>

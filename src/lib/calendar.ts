@@ -1,57 +1,85 @@
-import type { Task, TrackId } from '../api/types'
-import { byOrder } from './tasks'
+import type { Task } from '../api/types'
+import { addDays, addMonths, formatDate, monthGrid, weekStart } from './dates'
+import { byOrder, totals } from './tasks'
 
-export interface Dot {
-  id: number
-  track: TrackId | null
-  done: boolean
-}
+export type CalendarView = 'weeks' | 'month'
+
+/** How many weeks the "Next 5 weeks" view shows. */
+export const WEEKS_SHOWN = 5
 
 export interface DaySummary {
-  dots: Dot[]
+  /** The first tasks of the day, in order, capped. */
+  shown: Task[]
   /** Tasks beyond the cap. */
   more: number
+  /** Unfinished tasks. */
   planned: number
   done: number
+  minutes: number
 }
 
-/** A day's tasks as dots, in day order, capped. Skipped tasks are left out. */
+/** A day's tasks for a calendar cell, in day order, capped. Skipped tasks are left out. */
 export function summarizeDay(tasks: Task[], cap: number): DaySummary {
-  const shown = tasks.filter((t) => t.status !== 'skipped').sort(byOrder)
-  const done = shown.filter((t) => t.status === 'done').length
-  const visible = shown.length > cap ? cap - 1 : shown.length
+  const all = tasks.filter((t) => t.status !== 'skipped').sort(byOrder)
+  const done = all.filter((t) => t.status === 'done').length
+  const visible = all.length > cap ? cap - 1 : all.length
   return {
-    dots: shown.slice(0, visible).map((t) => ({ id: t.id, track: t.track, done: t.status === 'done' })),
-    more: shown.length - visible,
-    planned: shown.length - done,
+    shown: all.slice(0, visible),
+    more: all.length - visible,
+    planned: all.length - done,
     done,
+    minutes: totals(all).planned,
   }
 }
 
-/** Submission count to a shade from 0 (none) to 4, relative to the busiest day. */
-export function activityLevel(submissions: number, max: number): 0 | 1 | 2 | 3 | 4 {
-  if (submissions <= 0 || max <= 0) return 0
-  return Math.min(4, Math.max(1, Math.ceil((submissions / max) * 4))) as 1 | 2 | 3 | 4
-}
-
 /** Accessible name for a day cell. */
-export function dayLabel(dateText: string, s: DaySummary, submissions: number): string {
+export function dayLabel(dateText: string, s: DaySummary): string {
   const parts = [dateText]
   if (!s.planned && !s.done) parts.push('no tasks')
   else {
     if (s.planned) parts.push(`${s.planned} planned`)
     if (s.done) parts.push(`${s.done} done`)
   }
-  if (submissions) parts.push(`${submissions} LeetCode submission${submissions === 1 ? '' : 's'}`)
   return parts.join(', ')
 }
 
 /**
- * The submission count that gets the darkest shade: the 90th percentile of active days,
- * so one unusually busy day doesn't wash out the rest.
+ * The first day a view starts from, given any day in it: the Monday of its week for "weeks",
+ * the 1st of its month for "month".
  */
-export function activityScale(counts: number[]): number {
-  const active = counts.filter((n) => n > 0).sort((a, b) => a - b)
-  if (!active.length) return 0
-  return active[Math.min(active.length - 1, Math.floor(active.length * 0.9))] ?? 0
+export function viewStart(view: CalendarView, date: string): string {
+  return view === 'weeks' ? weekStart(date) : `${date.slice(0, 7)}-01`
 }
+
+/** Every day shown, Monday first, in whole weeks. */
+export function viewDays(view: CalendarView, start: string): string[] {
+  if (view === 'month') return monthGrid(start)
+  return Array.from({ length: WEEKS_SHOWN * 7 }, (_, i) => addDays(start, i))
+}
+
+/** The start of the previous (-1) or next (1) span: five weeks, or a month. */
+export function shiftView(view: CalendarView, start: string, step: number): string {
+  return view === 'weeks' ? addDays(start, step * WEEKS_SHOWN * 7) : addMonths(start, step)
+}
+
+/** "December 2026" for a month; "December – January 2027" for five weeks, with a year only when it isn't `year`. */
+export function viewTitle(view: CalendarView, start: string, year: string): string {
+  if (view === 'month') return formatDate(start, { month: 'long', year: 'numeric' })
+  const end = addDays(start, WEEKS_SHOWN * 7 - 1)
+  const month = (d: string) =>
+    formatDate(d, d.slice(0, 4) === year ? { month: 'long' } : { month: 'long', year: 'numeric' })
+  const first = start.slice(0, 4) === end.slice(0, 4) ? formatDate(start, { month: 'long' }) : month(start)
+  return `${first} – ${month(end)}`
+}
+
+/** The Mondays of `days`, each with its tasks. */
+export function weeksOf(days: string[], tasks: Task[]): { monday: string; tasks: Task[] }[] {
+  const mondays = [...new Set(days.map(weekStart))]
+  return mondays.map((monday) => {
+    const sunday = addDays(monday, 6)
+    return { monday, tasks: tasks.filter((t) => t.date >= monday && t.date <= sunday) }
+  })
+}
+
+/** A week counts as planned once the planner has put a task in it; tasks you added don't. */
+export const isPlanned = (tasks: Task[]) => tasks.some((t) => t.plan_id !== null)

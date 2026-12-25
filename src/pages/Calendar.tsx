@@ -1,226 +1,349 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { useProgress, useSettings, useTasks, useToday } from '../api/hooks'
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { useMemo, useState, type CSSProperties } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { useSettings, useTasks, useToday } from '../api/hooks'
 import type { Task } from '../api/types'
 import { AddTask } from '../components/AddTask'
+import { PlanWeekButton } from '../components/PlanWeekButton'
+import { TaskChip, TrackMark } from '../components/TaskChip'
 import { TaskRow } from '../components/TaskRow'
-import { Button, ErrorNote, IconButton, Loading, PageHeader, Panel } from '../components/ui'
-import { activityLevel, activityScale, dayLabel, summarizeDay } from '../lib/calendar'
-import { addMonths, formatDate, formatMinutes, monthGrid, monthStart } from '../lib/dates'
+import { TimeBar } from '../components/TimeBar'
+import { Button, ErrorNote, IconButton, Loading, PageHeader, SectionTitle } from '../components/ui'
+import {
+  WEEKS_SHOWN,
+  dayLabel,
+  isPlanned,
+  shiftView,
+  summarizeDay,
+  viewDays,
+  viewStart,
+  viewTitle,
+  weeksOf,
+  type CalendarView,
+} from '../lib/calendar'
+import { addDays, formatDate, formatMinutes, weekStart } from '../lib/dates'
 import { byOrder, groupByDate, totals } from '../lib/tasks'
-import { trackColor } from '../lib/tracks'
-import { lastOrder } from '../lib/week'
+import { isDate, lastOrder } from '../lib/week'
 
-const DOT_CAP = 4
+const CHIP_CAP = 4
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-/** Activity shades, light to dark: one hue mixed into the surface. */
-const SHADE = [0, 14, 26, 40, 56]
-const shade = (level: number) =>
-  level ? `color-mix(in srgb, var(--t-coding) ${SHADE[level]}%, var(--surface))` : undefined
+const VIEWS: { id: CalendarView; label: string }[] = [
+  { id: 'weeks', label: '5 weeks' },
+  { id: 'month', label: 'Month' },
+]
 
 export function Calendar() {
   const settings = useSettings()
-  const today = useToday(!!settings.data?.leetcode_username)
+  const connected = !!settings.data?.leetcode_username
+  const today = useToday(connected)
   const todayDate = today.data?.date
   const [params, setParams] = useSearchParams()
-  const monthParam = params.get('month')
-  const month = monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? `${monthParam}-01` : todayDate && monthStart(todayDate)
-  const grid = useMemo(() => (month ? monthGrid(month) : []), [month])
-  const tasks = useTasks(grid[0] ?? '', grid.at(-1) ?? '', grid.length > 0)
-  const progress = useProgress()
+  const view: CalendarView = params.get('view') === 'month' ? 'month' : 'weeks'
+  const from = params.get('from')
+  const anchor = from && isDate(from) ? from : todayDate
+  const start = anchor ? viewStart(view, anchor) : undefined
+  const days = useMemo(() => (start ? viewDays(view, start) : []), [view, start])
+  const tasks = useTasks(days[0] ?? '', days.at(-1) ?? '', days.length > 0)
+  // The weeks after this one, read the same way as the default view so the two share a request.
+  const thisWeek = todayDate ? weekStart(todayDate) : ''
+  const ahead = useTasks(thisWeek, thisWeek && addDays(thisWeek, WEEKS_SHOWN * 7 - 1), !!thisWeek)
   const [picked, setPicked] = useState<string | null>(null)
 
   const error = settings.error ?? today.error ?? tasks.error
   if (error)
     return (
-      <ErrorNote
-        error={error}
-        retry={() => {
-          settings.refetch()
-          today.refetch()
-          tasks.refetch()
-        }}
-      />
+      <div className="p-4 md:p-6">
+        <ErrorNote
+          error={error}
+          retry={() => {
+            settings.refetch()
+            today.refetch()
+            tasks.refetch()
+          }}
+        />
+      </div>
     )
-  if (!todayDate || !month || !tasks.data) return <Loading />
+  if (!settings.data || !todayDate || !start || !tasks.data) return <Loading />
 
-  // A picked day sticks while it is on screen; otherwise today, or the 1st of the month shown.
-  const selected =
-    picked && grid.includes(picked) ? picked : todayDate.startsWith(month.slice(0, 7)) ? todayDate : month
-  const go = (m: string | null) => {
-    setParams(m ? { month: m.slice(0, 7) } : {}, { replace: true })
+  const home = viewStart(view, todayDate)
+  // A picked day sticks while it is on screen; otherwise today, or the first day of the span.
+  const selected = picked && days.includes(picked) ? picked : days.includes(todayDate) ? todayDate : start
+  const go = (v: CalendarView, s: string) => {
+    const next = new URLSearchParams()
+    if (v === 'month') next.set('view', 'month')
+    if (s !== viewStart(v, todayDate)) next.set('from', s)
+    setParams(next, { replace: true })
   }
+  const span = view === 'weeks' ? `${WEEKS_SHOWN} weeks` : 'month'
+  const contest = settings.data.contest_date
 
   return (
-    <>
-      <PageHeader title={formatDate(month, { month: 'long', year: 'numeric' })}>
-        <IconButton label="Previous month" className="max-sm:size-10" onClick={() => go(addMonths(month, -1))}>
+    <div className="flex flex-1 flex-col">
+      <PageHeader title={viewTitle(view, start, todayDate.slice(0, 4))}>
+        <div role="group" aria-label="View" className="flex rounded-md border border-line bg-surface p-0.5">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => go(v.id, viewStart(v.id, selected))}
+              className={`min-h-8 rounded-[4px] px-2.5 text-sm font-medium max-sm:min-h-9 ${
+                view === v.id ? 'bg-band text-ink' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <IconButton
+          label={`Previous ${span}`}
+          className="border border-line bg-surface max-sm:size-10"
+          onClick={() => go(view, shiftView(view, start, -1))}
+        >
           <ChevronLeft className="size-4" />
-        </IconButton>
-        <IconButton label="Next month" className="max-sm:size-10" onClick={() => go(addMonths(month, 1))}>
-          <ChevronRight className="size-4" />
         </IconButton>
         <Button
           className="max-sm:min-h-10"
-          disabled={month === monthStart(todayDate) && selected === todayDate}
+          disabled={start === home && selected === todayDate}
           onClick={() => {
-            go(null)
+            go(view, home)
             setPicked(todayDate)
           }}
         >
           Today
         </Button>
+        <IconButton
+          label={`Next ${span}`}
+          className="border border-line bg-surface max-sm:size-10"
+          onClick={() => go(view, shiftView(view, start, 1))}
+        >
+          <ChevronRight className="size-4" />
+        </IconButton>
       </PageHeader>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <MonthGrid
-          month={month}
-          grid={grid}
+      <div className="ruled flex-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Grid
+          view={view}
+          start={start}
+          days={days}
           today={todayDate}
           selected={selected}
           select={setPicked}
           tasks={tasks.data}
-          activity={progress.data?.activity}
+          connected={connected}
         />
-        <DayPanel date={selected} today={todayDate} tasks={tasks.data} activity={progress.data?.activity} />
+        <aside className="flex min-w-0 flex-col">
+          <DayPanel date={selected} today={todayDate} tasks={tasks.data} />
+          <WeeksAhead
+            thisWeek={thisWeek}
+            tasks={ahead.data}
+            error={ahead.error}
+            connected={connected}
+            contest={contest && contest >= todayDate ? { date: contest, days: today.data?.days_until_contest } : null}
+          />
+        </aside>
       </div>
-    </>
+    </div>
   )
 }
 
-type Activity = { date: string; submissions: number }[] | undefined
-
-function MonthGrid({
-  month,
-  grid,
+function Grid({
+  view,
+  start,
+  days,
   today,
   selected,
   select,
   tasks,
-  activity,
+  connected,
 }: {
-  month: string
-  grid: string[]
+  view: CalendarView
+  start: string
+  days: string[]
   today: string
   selected: string
   select: (d: string) => void
   tasks: Task[]
-  activity: Activity
+  connected: boolean
 }) {
   const byDate = useMemo(() => groupByDate(tasks), [tasks])
-  const subs = useMemo(() => new Map((activity ?? []).map((a) => [a.date, a.submissions])), [activity])
-  const scale = useMemo(() => activityScale((activity ?? []).map((a) => a.submissions)), [activity])
-  const inMonth = (d: string) => d.slice(0, 7) === month.slice(0, 7)
+  // Future weeks the planner hasn't filled yet: said so in their Monday, not left blank.
+  const unplanned = useMemo(
+    () =>
+      new Set(
+        connected
+          ? weeksOf(days, tasks)
+              .filter((w) => w.monday > weekStart(today) && !isPlanned(w.tasks))
+              .map((w) => w.monday)
+          : [],
+      ),
+    [connected, days, tasks, today],
+  )
+  const inSpan = (d: string) => view === 'weeks' || d.slice(0, 7) === start.slice(0, 7)
 
   return (
-    <div>
-      <Panel className="p-1.5 sm:p-2">
-        <div aria-hidden className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-muted">
-          {WEEKDAYS.map((w) => (
-            <span key={w}>
-              <span className="sm:hidden">{w[0]}</span>
-              <span className="hidden sm:inline">{w}</span>
-            </span>
-          ))}
+    <div
+      className="grid grid-cols-7 gap-px bg-line [grid-template-rows:auto_repeat(var(--rows),minmax(3.25rem,auto))] sm:[grid-template-rows:auto_repeat(var(--rows),minmax(8rem,1fr))]"
+      style={{ '--rows': days.length / 7 } as CSSProperties}
+    >
+      {WEEKDAYS.map((w) => (
+        <div key={w} aria-hidden className="bg-sunken px-1.5 py-1.5 text-sm font-semibold sm:px-2.5">
+          <span className="sm:hidden">{w.slice(0, 2)}</span>
+          <span className="hidden sm:inline">{w}</span>
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {grid.map((d) => {
-            const s = summarizeDay(byDate.get(d) ?? [], DOT_CAP)
-            const n = subs.get(d) ?? 0
-            const isSel = d === selected
-            const isToday = d === today
-            return (
-              <button
-                key={d}
-                type="button"
-                aria-label={dayLabel(formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' }), s, n)}
-                aria-pressed={isSel}
-                aria-current={isToday ? 'date' : undefined}
-                onClick={() => select(d)}
-                className={`flex h-14 min-w-0 flex-col items-start justify-between rounded-lg p-1.5 text-left transition-colors sm:h-20 sm:p-2 ${
-                  isSel ? 'ring-2 ring-ink ring-inset' : 'hover:ring-1 hover:ring-line hover:ring-inset'
-                } ${inMonth(d) ? '' : 'opacity-45'}`}
-                style={{ background: shade(activityLevel(n, scale)) }}
+      ))}
+      {days.map((d, i) => {
+        const s = summarizeDay(byDate.get(d) ?? [], CHIP_CAP)
+        const all = (byDate.get(d) ?? []).filter((t) => t.status !== 'skipped')
+        const isSel = d === selected
+        const isToday = d === today
+        const past = d < today
+        const dayNum = formatDate(d, { day: 'numeric' })
+        const note = isToday ? 'Today' : dayNum === '1' || i === 0 ? formatDate(d, { month: 'short' }) : ''
+        return (
+          <button
+            key={d}
+            type="button"
+            aria-label={dayLabel(formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' }), s)}
+            aria-pressed={isSel}
+            aria-current={isToday ? 'date' : undefined}
+            onClick={() => select(d)}
+            className={`flex min-w-0 flex-col items-stretch gap-1 p-1 text-left sm:px-2 sm:py-1.5 ${
+              isToday ? 'bg-now' : past ? 'bg-sunken' : 'bg-surface hover:bg-bg'
+            } ${isToday ? 'ring-2 ring-ink ring-inset' : isSel ? 'ring-2 ring-accent ring-inset' : ''}`}
+          >
+            <span className="flex items-baseline gap-1">
+              <span
+                className={`font-serif text-lg leading-none tabular-nums sm:text-2xl ${past || !inSpan(d) ? 'text-muted' : ''}`}
               >
-                <span
-                  className={`grid h-5 min-w-5 place-items-center rounded-md px-1 text-xs tabular-nums sm:text-sm ${
-                    isToday ? 'bg-ink font-semibold text-bg' : inMonth(d) ? 'font-medium' : 'text-muted'
-                  }`}
-                >
-                  {formatDate(d, { day: 'numeric' })}
+                {dayNum}
+              </span>
+              {note && (
+                <span className={`min-w-0 truncate text-[11px] text-muted sm:text-xs ${isToday ? 'max-xl:hidden' : ''}`}>
+                  {note}
                 </span>
-                {(s.dots.length > 0 || s.more > 0) && (
-                  <span aria-hidden className="flex flex-wrap items-center gap-[3px] sm:gap-1">
-                    {s.dots.map((dot) => (
-                      <span
-                        key={dot.id}
-                        className="size-1.5 rounded-full sm:size-2"
-                        style={
-                          dot.done
-                            ? { background: trackColor(dot.track) }
-                            : { boxShadow: `inset 0 0 0 1.5px ${trackColor(dot.track)}` }
-                        }
-                      />
-                    ))}
-                    {s.more > 0 && <span className="text-[10px] leading-none text-muted sm:text-xs">+{s.more}</span>}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </Panel>
-      <Legend />
+              )}
+              {s.minutes > 0 && (
+                <span className="ml-auto hidden shrink-0 text-xs whitespace-nowrap text-muted tabular-nums sm:inline">
+                  {formatMinutes(s.minutes)}
+                </span>
+              )}
+            </span>
+            <span className={`hidden flex-col gap-0.5 sm:flex ${inSpan(d) ? '' : 'opacity-60'}`}>
+              {s.shown.map((t) => (
+                <TaskChip key={t.id} task={t} />
+              ))}
+              {s.more > 0 && <span className="text-xs text-muted">+{s.more} more</span>}
+            </span>
+            {all.length > 0 && (
+              <span className="flex flex-wrap gap-0.5 sm:hidden">
+                {all.map((t) => (
+                  <TrackMark key={t.id} task={t} />
+                ))}
+              </span>
+            )}
+            {unplanned.has(d) && <span className="hidden text-xs text-muted sm:block">Not planned yet</span>}
+          </button>
+        )
+      })}
     </div>
   )
 }
 
-function Legend() {
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted">
-      <span className="flex items-center gap-1.5">
-        <span className="size-2 rounded-full bg-muted" /> Done
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="size-2 rounded-full" style={{ boxShadow: 'inset 0 0 0 1.5px var(--muted)' }} /> Planned
-      </span>
-      <span className="flex items-center gap-1.5">
-        LeetCode submissions: fewer
-        {[1, 2, 3, 4].map((l) => (
-          <span key={l} className="size-3 rounded-[3px] ring-1 ring-line ring-inset" style={{ background: shade(l) }} />
-        ))}
-        more
-      </span>
-    </div>
-  )
-}
-
-function DayPanel({ date, today, tasks, activity }: { date: string; today: string; tasks: Task[]; activity: Activity }) {
+function DayPanel({ date, today, tasks }: { date: string; today: string; tasks: Task[] }) {
   const day = tasks.filter((t) => t.date === date).sort(byOrder)
   const { planned, done } = totals(day)
-  const submissions = activity?.find((a) => a.date === date)?.submissions ?? 0
-  const facts = [
-    planned > 0 && `${formatMinutes(done)} of ${formatMinutes(planned)} done`,
-    submissions > 0 && `${submissions} LeetCode submission${submissions === 1 ? '' : 's'}`,
-  ].filter(Boolean)
-
   return (
-    <section aria-labelledby="day-title" className="lg:sticky lg:top-10">
-      <h2 id="day-title" className="font-semibold">
-        {formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}
-        {date === today && <span className="ml-2 text-sm font-normal text-muted">Today</span>}
-      </h2>
-      <p className="mb-3 text-sm text-muted">{facts.length ? facts.join(' · ') : 'Nothing planned'}</p>
-      {day.length > 0 && (
-        <Panel className="mb-3">
-          <ul className="divide-y divide-line">
-            {day.map((t) => (
-              <TaskRow key={t.id} task={t} editable orderFor={(d) => lastOrder(tasks, d, t.id)} />
-            ))}
-          </ul>
-        </Panel>
+    <section aria-labelledby="day-title">
+      <SectionTitle aside={planned > 0 && (done > 0 ? `${formatMinutes(done)} of ${formatMinutes(planned)}` : formatMinutes(planned))}>
+        <span id="day-title">{formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+        {date === today && <span className="sr-only">, today</span>}
+      </SectionTitle>
+      {day.length > 0 ? (
+        <ul className="divide-y divide-line border-b border-line">
+          {day.map((t) => (
+            <TaskRow key={t.id} task={t} editable orderFor={(d) => lastOrder(tasks, d, t.id)} />
+          ))}
+        </ul>
+      ) : (
+        <p className="border-b border-line px-4 py-3 text-sm text-muted md:px-5">Nothing planned</p>
       )}
-      <AddTask date={date} />
+      <details className="group border-b border-line">
+        <summary className="flex min-h-11 list-none items-center gap-2 px-4 text-sm text-muted hover:bg-sunken hover:text-ink md:px-5 [&::-webkit-details-marker]:hidden">
+          <Plus aria-hidden className="size-4" />
+          Add a task
+          <ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="px-4 pb-3 md:px-5">
+          <AddTask key={date} date={date} />
+        </div>
+      </details>
+    </section>
+  )
+}
+
+function WeeksAhead({
+  thisWeek,
+  tasks,
+  error,
+  connected,
+  contest,
+}: {
+  thisWeek: string
+  tasks: Task[] | undefined
+  error: Error | null
+  connected: boolean
+  contest: { date: string; days: number | null | undefined } | null
+}) {
+  const days = Array.from({ length: (WEEKS_SHOWN - 1) * 7 }, (_, i) => addDays(thisWeek, 7 + i))
+  const weeks = tasks ? weeksOf(days, tasks) : []
+  return (
+    <section aria-labelledby="ahead-title">
+      <SectionTitle>
+        <span id="ahead-title">Weeks ahead</span>
+      </SectionTitle>
+      {error ? (
+        <div className="p-3">
+          <ErrorNote error={error} />
+        </div>
+      ) : !tasks ? (
+        <p role="status" className="px-4 py-3 text-sm text-muted md:px-5">
+          Loading…
+        </p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {weeks.map((w) => {
+            const shown = w.tasks.filter((t) => t.status !== 'skipped')
+            const minutes = totals(shown).planned
+            const planned = isPlanned(w.tasks)
+            return (
+              <li key={w.monday} className="px-4 py-2 md:px-5">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-semibold whitespace-nowrap">
+                    <Link to={`/week/${w.monday}`} className="hover:underline">
+                      {formatDate(w.monday, { month: 'short', day: 'numeric' })}
+                    </Link>
+                  </h3>
+                  {!planned && <span className="min-w-0 truncate text-xs text-muted">Not planned yet</span>}
+                  {planned && minutes > 0 && (
+                    <span className="ml-auto text-xs text-muted tabular-nums">{formatMinutes(minutes)}</span>
+                  )}
+                  {!planned && connected && <PlanWeekButton monday={w.monday} className="ml-auto" />}
+                </div>
+                {planned && <TimeBar tasks={shown} className="mt-1.5 h-1.5" />}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {contest && (
+        <p className="border-t border-line px-4 py-2.5 text-sm md:px-5">
+          <strong className="font-semibold">{formatDate(contest.date, { month: 'short', day: 'numeric' })}</strong>{' '}
+          <span className="text-muted">
+            Contest
+            {contest.days === 0 ? ', today' : contest.days === 1 ? ', tomorrow' : contest.days ? `, in ${contest.days} days` : ''}
+          </span>
+        </p>
+      )}
     </section>
   )
 }

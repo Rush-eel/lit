@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Task } from '../api/types'
-import { lastOrder, moveTo, splitReason, weekRange } from './week'
+import { lastOrder, moveTo, splitReason, weekName, weekRange } from './week'
 
 let id = 0
 const task = (o: Partial<Task>): Task => ({
@@ -33,4 +33,11 @@ it('puts a moved task last on its new day', () => {
   expect(moveTo(tasks, c, '2026-12-24')).toBeNull()
   // A task's own order doesn't count against it.
   expect(lastOrder(tasks, '2026-12-25', b.id)).toBe(1)
+})
+
+it('names weeks relative to this one', () => {
+  expect(weekName('2026-12-21', '2026-12-21')).toBe('This week')
+  expect(weekName('2026-12-28', '2026-12-21')).toBe('Next week')
+  expect(weekName('2027-01-04', '2026-12-21')).toBe('In two weeks')
+  expect(weekName('2027-01-11', '2026-12-21')).toBe('Jan 11 – 17, 2027')
 })

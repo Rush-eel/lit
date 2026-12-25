@@ -30,3 +30,11 @@ export function moveTo(tasks: Task[], task: Task, date: string) {
   if (task.date === date) return null
   return { id: task.id, date, sort_order: lastOrder(tasks, date, task.id) }
 }
+
+export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s))
+
+/** "This week", "Next week", "In two weeks", or the range for any other week. */
+export function weekName(monday: string, thisWeek: string): string {
+  const n = Math.round((Date.parse(monday) - Date.parse(thisWeek)) / (7 * 86_400_000))
+  return ['This week', 'Next week', 'In two weeks'][n] ?? weekRange(monday, thisWeek.slice(0, 4))
+}
