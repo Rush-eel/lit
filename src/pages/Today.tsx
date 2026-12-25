@@ -5,9 +5,11 @@ import { useDeleteTask, useNext, usePlan, useSettings, useShortDay, useToday, us
 import type { Task, Today as TodayData } from '../api/types'
 import { AddTask } from '../components/AddTask'
 import { DuneScene } from '../components/Dunes'
+import { JournalPrompt } from '../components/JournalPrompt'
 import { TaskEditor, TaskRow } from '../components/TaskRow'
 import { Button, ErrorNote, IconButton, linkButton, Loading, SectionTitle, TrackDot } from '../components/ui'
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
+import { isReview } from '../lib/journal'
 import { plural } from '../lib/journey'
 import { byOrder, challengeOpen, groupByDate, totals } from '../lib/tasks'
 import { trackColor, trackName } from '../lib/tracks'
@@ -101,6 +103,7 @@ export function Today() {
           {undoShort.isError && <span className="text-danger">{undoShort.error.message}</span>}
         </p>
       )}
+      <JournalPrompt tasks={d.tasks} />
       <div className={`ruled ${rest.length > 0 ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
         <section className="flex flex-col justify-center px-4 py-6 md:px-8 md:py-8">
           {!connected && !tasks.length ? <Setup /> : now ? (
@@ -199,6 +202,14 @@ function UpNext({ task }: { task: Task }) {
           <Pencil className="size-4" />
         </IconButton>
       </div>
+      {isReview(task) && (
+        <p className="mt-3 text-sm text-muted">
+          Try it from memory first.{' '}
+          <Link to={`/journal/${task.ref}`} className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-ink">
+            Then check your notes
+          </Link>
+        </p>
+      )}
     </>
   )
 }

@@ -73,7 +73,7 @@ export function Stats({ label, items }: { label: string; items: { label: string;
             <dt className="text-sm text-muted">{s.label}</dt>
             <dd className="font-serif text-4xl leading-tight tabular-nums">
               {s.value}
-              {s.note && <span className="ml-2 font-sans text-sm text-muted">{s.note}</span>}
+              {s.note && <span className="ml-2 inline-block font-sans text-sm whitespace-nowrap text-muted">{s.note}</span>}
             </dd>
           </div>
         ))}

@@ -2,7 +2,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClie
 import { weekStart } from '../lib/dates'
 import { api, ApiError } from './client'
 import type {
-  Journey, NewTask, Pick, Plan, Progress, Recap, Roadmap, Settings, ShortDay, SyncRun, Task, TaskPatch, Today, TopicStatus,
+  EntryBody, Journal, Journey, NewTask, Pick, Plan, ProblemRef, Progress, Recap, Roadmap, Settings, ShortDay, SyncRun, Task, TaskPatch, Today, TopicStatus,
 } from './types'
 
 /** Every query whose data carries a `tasks` array (or is one), so task edits can patch them all. */
@@ -62,6 +62,15 @@ export const useRoadmap = () => useQuery({ queryKey: ['roadmap'], queryFn: () =>
 export const useJourney = () => useQuery({ queryKey: ['journey'], queryFn: () => api<Journey>('/journey') })
 export const useRecap = (monday: string | undefined) =>
   useQuery({ queryKey: ['recap', monday], enabled: !!monday, queryFn: () => api<Recap>(`/recap/${monday}`) })
+
+export const useJournal = () => useQuery({ queryKey: ['journal'], queryFn: () => api<Journal>('/journal') })
+export const useFindProblems = (q: string) =>
+  useQuery({
+    queryKey: ['problems', q],
+    enabled: !!q,
+    staleTime: Infinity,
+    queryFn: () => api<ProblemRef[]>(`/problems?q=${enc(q)}`),
+  })
 
 /** Refetch everything but the login state. */
 const refreshAll = (qc: QueryClient) => qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
@@ -128,6 +137,11 @@ export const useSaveSettings = () => useAction((s: Settings) => api<Settings>('/
 export const useRefreshCatalog = () => useAction(() => api<{ problems: number }>('/catalog/refresh', 'POST'))
 export const useImportSolves = () =>
   useAction((lines: string[]) => api<{ imported: string[]; unknown: string[] }>('/solves/import', 'POST', { lines }))
+export const useWriteEntry = () =>
+  useAction(({ slug, ...body }: EntryBody & { slug: string }) => api<{ id: number }>(`/journal/${enc(slug)}`, 'POST', body))
+export const useEditEntry = () =>
+  useAction(({ id, ...body }: EntryBody & { id: number }) => api<{ id: number }>(`/journal/entries/${id}`, 'PUT', body))
+export const useEraseEntry = () => useAction((id: number) => api<void>(`/journal/entries/${id}`, 'DELETE'))
 export const useTopicProgress = () =>
   useAction(({ id, ...body }: { id: string; status: TopicStatus; confidence: number | null }) =>
     api(`/topics/${enc(id)}/progress`, 'PUT', body),

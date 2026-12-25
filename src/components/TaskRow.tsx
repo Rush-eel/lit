@@ -1,5 +1,6 @@
-import { Check, ExternalLink, Pencil, SkipForward, Trash2, Undo2 } from 'lucide-react'
+import { Check, ExternalLink, NotebookPen, Pencil, SkipForward, Trash2, Undo2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { useDeleteTask, useUpdateTask } from '../api/hooks'
 import type { Task, TaskPatch } from '../api/types'
 import { formatMinutes } from '../lib/dates'
@@ -69,6 +70,16 @@ export function TaskRow({
           {skipped && ', skipped'}
         </div>
       </div>
+      {task.kind === 'lc_problem' && task.ref && task.status === 'done' && (
+        <Link
+          to={`/journal/${task.ref}`}
+          aria-label={`Journal for ${task.title}`}
+          title={`Journal for ${task.title}`}
+          className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-sunken hover:text-ink max-sm:size-10"
+        >
+          <NotebookPen className="size-4" />
+        </Link>
+      )}
       {editable && (
         <IconButton label={`Edit ${task.title}`} className={ICON} onClick={() => setEditing(true)}>
           <Pencil className="size-4" />

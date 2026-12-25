@@ -1,4 +1,4 @@
-import { CalendarDays, ChartNoAxesColumn, Columns3, House, ListChecks, Route, Settings as Gear } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumn, Columns3, House, ListChecks, NotebookPen, Route, Settings as Gear } from 'lucide-react'
 import { useSettings, useTaskEditError, useToday } from '../api/hooks'
 import { NavLink, Outlet } from 'react-router'
 import { SyncStatus } from './SyncStatus'
@@ -8,10 +8,13 @@ const NAV = [
   { to: '/today', label: 'Today', icon: ListChecks },
   { to: '/week', label: 'Week', icon: Columns3 },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/journal', label: 'Journal', icon: NotebookPen },
   { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
   { to: '/roadmap', label: 'Roadmap', icon: Route },
   { to: '/settings', label: 'Settings', icon: Gear },
 ]
+
+const WIDE_ONLY = ['/journal', '/settings']
 
 export function Logo() {
   return <span className="font-serif text-3xl tracking-tight">lit</span>
@@ -50,8 +53,8 @@ export function Layout() {
         </div>
         <ul className="flex md:flex-col">
           {NAV.map(({ to, label, icon: Icon }) => (
-            // Seven don't fit on a phone, so Settings is a button on Home there.
-            <li key={to} className={`min-w-0 flex-1 md:flex-none ${to === '/settings' ? 'max-md:hidden' : ''}`}>
+            // Eight don't fit on a phone, so Home links to these two there.
+            <li key={to} className={`min-w-0 flex-1 md:flex-none ${WIDE_ONLY.includes(to) ? 'max-md:hidden' : ''}`}>
               <NavLink
                 to={to}
                 end={to === '/'}

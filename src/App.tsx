@@ -4,6 +4,8 @@ import { Layout } from './components/Layout'
 import { ErrorNote, Loading } from './components/ui'
 import { Calendar } from './pages/Calendar'
 import { Home } from './pages/Home'
+import { Journal } from './pages/Journal'
+import { JournalProblem } from './pages/JournalProblem'
 import { Login } from './pages/Login'
 import { Play } from './pages/Play'
 import { Progress } from './pages/Progress'
@@ -33,6 +35,8 @@ export function App() {
           <Route path="week/:monday?" element={<Week />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="progress" element={<Progress />} />
+          <Route path="journal" element={<Journal />} />
+          <Route path="journal/:slug" element={<JournalProblem />} />
           <Route path="recap/:monday" element={<Recap />} />
           <Route path="roadmap" element={<Roadmap />} />
           <Route path="settings" element={<Settings />} />

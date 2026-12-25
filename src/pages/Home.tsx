@@ -1,12 +1,13 @@
-import { ArrowRight, Lock, Settings as Gear } from 'lucide-react'
+import { ArrowRight, Lock, NotebookPen, Settings as Gear } from 'lucide-react'
 import { Link } from 'react-router'
-import { usePlan, useProgress, useRecap, useSettings, useToday } from '../api/hooks'
+import { useJournal, usePlan, useProgress, useRecap, useSettings, useToday } from '../api/hooks'
 import type { Task, Today } from '../api/types'
 import { DuneScene } from '../components/Dunes'
 import { WeeklyMinutes, YearHeatmap } from '../components/ProgressCharts'
 import { SyncStatus } from '../components/SyncStatus'
 import { ErrorNote, linkButton, Loading, SectionTitle, Stats, TrackDot } from '../components/ui'
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
+import { isDue } from '../lib/journal'
 import { plural, recapWeek } from '../lib/journey'
 import { readBest } from '../lib/sprint'
 import { byOrder, challengeNeeds, challengeOpen, totals } from '../lib/tasks'
@@ -67,6 +68,7 @@ export function Home() {
         <Challenge tasks={tasks} connected={connected} />
       </div>
       <RecapRow today={d.date} />
+      <JournalRow />
       <Stats
         label="At a glance"
         items={[
@@ -158,6 +160,23 @@ function Challenge({ tasks, connected }: { tasks: Task[]; connected: boolean }) 
         )}
       </div>
     </section>
+  )
+}
+
+/** The way into the journal, and how many problems are due. */
+function JournalRow() {
+  const journal = useJournal().data
+  const due = journal?.problems.filter((p) => isDue(p, journal.today)).length ?? 0
+  return (
+    <Link
+      to={due ? '/journal?show=due' : '/journal'}
+      className="flex min-h-12 items-center gap-2 border-b border-line bg-surface px-4 text-sm font-medium hover:bg-sunken md:px-8"
+    >
+      <NotebookPen aria-hidden className="size-4 text-muted" />
+      Journal
+      {due > 0 && <span className="font-normal">{plural(due, 'problem')} due for review</span>}
+      <ArrowRight aria-hidden className="ml-auto size-4" />
+    </Link>
   )
 }
 

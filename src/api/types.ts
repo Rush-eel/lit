@@ -158,6 +158,37 @@ export interface ShortDay {
   moved: { id: number; date: string; sort_order: number }[]
 }
 
+export type Outcome = 'solved' | 'hint' | 'stuck'
+
+/** What you write down about one sitting with a problem. */
+export interface EntryBody {
+  date: string
+  outcome: Outcome
+  /** Submissions it took. */
+  tries: number
+  minutes: number | null
+  struggle: string
+  improve: string
+  idea: string
+}
+export type Entry = EntryBody & { id: number }
+
+export interface ProblemRef {
+  slug: string
+  title: string
+  difficulty: Difficulty | null
+  topic: string | null
+  url: string
+}
+export type JournalProblem = ProblemRef & { next_review: string; attempts: Entry[] }
+
+/** `problems` has the soonest review first, each with its newest entry first. */
+export interface Journal {
+  today: string
+  problems: JournalProblem[]
+  unwritten: (ProblemRef & { solved: string })[]
+}
+
 export type TaskPatch = Partial<Pick_<Task, 'status' | 'date' | 'title' | 'sort_order' | 'est_minutes'>>
 export interface NewTask {
   title: string
