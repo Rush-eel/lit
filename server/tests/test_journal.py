@@ -256,3 +256,11 @@ def test_getting_it_after_being_stuck_counts_on_the_day_you_did(auth_client, rea
         auth_client.patch(f"/api/tasks/{review.id}", json={"status": "done"})
     assert auth_client.get(f"/api/recap/{MON}").json()["problems"] == []
     assert [p["slug"] for p in auth_client.get(f"/api/recap/{NEXT}").json()["problems"]] == ["two-sum"]
+
+
+def test_a_solve_past_midnight_written_up_as_the_day_before_counts_once(auth_client, ready, fake_lc):
+    fake_lc.recent = [RecentAc(slug="two-sum", timestamp=NOW - timedelta(hours=1))]
+    auth_client.post("/api/sync")
+    write(auth_client, date=str(WED - DAY))
+    p, = auth_client.get("/api/journal").json()["problems"]
+    assert p["next_review"] == str(WED + 6 * DAY)

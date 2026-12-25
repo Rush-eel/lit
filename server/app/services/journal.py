@@ -30,7 +30,7 @@ def attempts_by_slug(session: Session, slug: str | None = None) -> dict[str, lis
 def practice_days(session: Session, tz: str) -> dict[str, set[date]]:
     """Days each problem was finished, from ticked-off tasks and LeetCode's latest solve.
 
-    A five-minute recall isn't solving it again, and a task ticked off the day an entry was
+    A five-minute recall isn't solving it again, and finishing it the day an entry was
     written is the sitting that entry describes, whichever day it is dated.
     """
     written = {(slug, local_date(at, tz))
@@ -42,7 +42,9 @@ def practice_days(session: Session, tz: str) -> dict[str, set[date]]:
         if ref and (ref, local_date(at, tz)) not in written:
             days[ref].add(local_date(at, tz))
     for s in session.exec(select(Solve).where(Solve.source == "sync")):
-        days[s.slug].add(local_date(s.last_solved_at, tz))
+        day = local_date(s.last_solved_at, tz)
+        if (s.slug, day) not in written:
+            days[s.slug].add(day)
     return days
 
 
