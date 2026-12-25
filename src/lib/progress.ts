@@ -22,3 +22,6 @@ export function defaultSeriesTopic(series: Series, topics: TopicBar[]): string |
 
 export const topicSeries = (series: Series, id: string) =>
   series.map((s) => ({ date: s.date, value: s.topics[id] ?? 0 }))
+
+/** "Graphs (BFS/DFS)" as "Graphs": the bracketed detail is too long for a small label. */
+export const shortTopicName = (name: string) => name.replace(/\s*\(.*\)$/, '')

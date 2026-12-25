@@ -1,11 +1,14 @@
 import { Lock } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { Progress } from '../api/types'
+import { Link } from 'react-router'
+import type { Progress, TrackId } from '../api/types'
 import { buildHeatmap, heatLevel, niceTicks } from '../lib/charts'
 import { addDays, formatDate, formatMinutes, weekStart } from '../lib/dates'
-import type { TopicBar } from '../lib/progress'
+import { shortTopicName, type TopicBar } from '../lib/progress'
 import { TRACKS } from '../lib/tracks'
 import { ChartTip, DataTable, LegendSwatch, Meter, useWidth } from './charts'
+import { TopicDune } from './Dunes'
+import { TrackDot } from './ui'
 
 const CODING = TRACKS.coding.color
 const short = (date: string) => formatDate(date, { month: 'short', day: 'numeric' })
@@ -48,29 +51,47 @@ export function TopicBars({ topics }: { topics: TopicBar[] }) {
   )
 }
 
+/* ---------- Coding topics as dunes ---------- */
+
+/** One dune per topic, in the order given. Each links to the topic on the roadmap. */
+export function TopicDunes({ topics }: { topics: TopicBar[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-7">
+      {topics.map((t) => (
+        <li key={t.id} className="min-w-0">
+          <Link to={`/roadmap?track=coding&topic=${t.id}`} title={t.name} className="block rounded-md p-1.5 hover:bg-now">
+            <TopicDune value={t.target ? t.solved / t.target : 0} locked={!t.unlocked} />
+            <span className={`mt-1 line-clamp-2 text-sm leading-snug font-medium ${t.unlocked ? '' : 'text-muted'}`}>
+              {shortTopicName(t.name)}
+            </span>
+            <span className="block text-xs text-muted tabular-nums">
+              {t.unlocked ? `${t.solved} of ${t.target}` : 'Locked'}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /* ---------- Syllabus per quant track ---------- */
 
-export function Syllabus({ rows }: { rows: Progress['syllabus'] }) {
+export function Syllabus({ rows, next }: { rows: Progress['syllabus']; next?: Partial<Record<TrackId, string>> }) {
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-line">
       {rows.map((r) => (
-        <li key={r.track} className="text-sm">
-          <div className="mb-1 flex items-baseline justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2">
-              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: TRACKS[r.track].color }} />
-              <span className="truncate">{r.name}</span>
+        <li key={r.track} className="px-4 py-3 md:px-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-2 font-medium">
+              <TrackDot color={TRACKS[r.track].color} />
+              <span className="truncate">{TRACKS[r.track].short}</span>
             </span>
-            <span className="shrink-0 text-muted tabular-nums">
-              {r.total ? (
-                <>
-                  <span className="text-ink">{r.done}</span> of {r.total}
-                </>
-              ) : (
-                'Weekly drills only'
-              )}
+            <span className="shrink-0 text-sm text-muted tabular-nums">
+              {r.total ? `${r.done} of ${r.total}` : 'Weekly drills only'}
             </span>
           </div>
-          {r.total > 0 && <Meter value={r.done} max={r.total} color={TRACKS[r.track].color} />}
+          {r.total > 0 && <Meter value={r.done} max={r.total} color={TRACKS[r.track].color} className="mt-2 h-1.5" />}
+          {next?.[r.track] && <p className="mt-1.5 truncate text-sm text-muted">Next: {next[r.track]}</p>}
         </li>
       ))}
     </ul>
