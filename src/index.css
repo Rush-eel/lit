@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --sunken: #eceef0;
+  --line: #e1e4e8;
+  --ink: #16181d;
+  --muted: #5f6470;
+  --danger: #b42318;
+  --good: #0a7d5e;
+  --t-coding: #2f5bd7;
+  --t-probability: #d9730d;
+  --t-stats: #0a7d5e;
+  --t-brain: #e56aa3;
+  --t-math: #8a5a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101114;
+    --surface: #17181b;
+    --sunken: #212327;
+    --line: #2a2d33;
+    --ink: #ecedf0;
+    --muted: #9da1ac;
+    --danger: #ff8a7a;
+    --good: #3fbf97;
+    --t-coding: #5f7df0;
+    --t-probability: #d9802f;
+    --t-stats: #128c6e;
+    --t-brain: #e0679f;
+    --t-math: #a8801c;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--t-coding);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
