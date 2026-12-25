@@ -24,8 +24,8 @@ def test_zero_budget_adds_nothing():
 
 def test_done_and_excluded_resources_skipped():
     snap = make_snapshot(resources_done=frozenset({"r1"}))
-    assert refs(quant_drafts(snap, "probability", 100, set())[1]) == ["r2"]
-    assert refs(quant_drafts(make_snapshot(), "probability", 100, {"r1"})[1]) == ["r2"]
+    assert refs(quant_drafts(snap, "probability", 100, set())[1]) == ["r2#1/2", "r2#2/2"]
+    assert refs(quant_drafts(make_snapshot(), "probability", 100, {"r1"})[1]) == ["r2#1/2", "r2#2/2"]
 
 
 def test_repeat_resources_always_eligible():

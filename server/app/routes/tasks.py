@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlmodel import Session, select
 
 from ..auth import require_auth
-from ..content import TRACK_IDS, Content
+from ..content import TRACK_IDS, Content, session_refs, split_ref
 from ..db import get_session
 from ..deps import get_content_dep, get_now
 from ..models import ResourceDone, Task
@@ -42,20 +42,28 @@ class TaskPatch(BaseModel):
 
 
 def _set_status(session: Session, content: Content, task: Task, status: str, now) -> None:
+    """Sets the status and keeps ResourceDone in step: done once every session of it is done."""
+    resource = content.resource(split_ref(task.ref)[0]) \
+        if task.ref and task.kind in ("reading", "practice") else None
+    was_done = task.status == "done"
     task.status = status
     task.completed_at = now if status == "done" else None
-    resource = content.resource(task.ref) if task.ref and task.kind in ("reading", "practice") \
-        else None
-    if resource is None or resource.repeat:
+    if resource is None or resource.repeat or was_done == (status == "done"):
         return
+    others = set(session.exec(select(Task.ref).where(
+        Task.status == "done", Task.id != task.id, Task.ref.startswith(resource.id))))
+    needed = set(session_refs(resource))
+
+    def covers(refs: set[str]) -> bool:
+        return resource.id in refs or needed <= refs
+
+    if covers(others) or not covers(others | {task.ref}):
+        return  # this task doesn't decide whether the resource is done
     row = session.get(ResourceDone, resource.id)
     if status == "done" and row is None:
         session.add(ResourceDone(resource_id=resource.id, done_at=now))
     elif status != "done" and row is not None:
-        other = session.exec(select(Task).where(Task.ref == task.ref, Task.status == "done",
-                                                Task.id != task.id)).first()
-        if other is None:
-            session.delete(row)
+        session.delete(row)
 
 
 def _get(session: Session, task_id: int) -> Task:

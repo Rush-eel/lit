@@ -54,6 +54,7 @@ class Snapshot:
     topic_status: dict[str, str]
     resources_done: frozenset[str]
     today: date
+    sessions_done: frozenset[str] = frozenset()  # refs of finished parts of split resources
 
 
 @dataclass(frozen=True)

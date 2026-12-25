@@ -4,7 +4,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from ..content import Content
-from ..models import AppSettings, Problem, ResourceDone, Solve, TopicProgress, TopicStat
+from ..models import AppSettings, Problem, ResourceDone, Solve, Task, TopicProgress, TopicStat
 from ..planner import PlannerSettings, ProblemInfo, Snapshot, SolveInfo
 from ..store import get_settings
 
@@ -39,4 +39,6 @@ def build_snapshot(session: Session, content: Content, today: date) -> Snapshot:
         topic_status={tp.topic_id: tp.status for tp in session.exec(select(TopicProgress))},
         resources_done=frozenset(r.resource_id for r in session.exec(select(ResourceDone))),
         today=today,
+        sessions_done=frozenset(session.exec(
+            select(Task.ref).where(Task.status == "done", Task.ref.contains("#")))),
     )

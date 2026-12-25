@@ -68,6 +68,25 @@ class Content:
         return self._resources.get(resource_id)
 
 
+SESSION_MINUTES = 60
+MAX_UNSPLIT_MINUTES = 75
+
+
+def session_refs(resource: Resource) -> list[str]:
+    """Task refs that together cover a resource: its id, or "id#1/3", "id#2/3"... when it's long."""
+    if resource.repeat or resource.est_minutes <= MAX_UNSPLIT_MINUTES:
+        return [resource.id]
+    n = -(-resource.est_minutes // SESSION_MINUTES)
+    return [f"{resource.id}#{i}/{n}" for i in range(1, n + 1)]
+
+
+def split_ref(ref: str) -> tuple[str, int, int]:
+    """(resource id, part, number of parts) of a task ref."""
+    rid, _, part = ref.partition("#")
+    i, _, n = part.partition("/")
+    return (rid, int(i), int(n)) if part else (rid, 1, 1)
+
+
 def _read(path: Path) -> dict[str, Any]:
     data = yaml.safe_load(path.read_text())
     return data or {}

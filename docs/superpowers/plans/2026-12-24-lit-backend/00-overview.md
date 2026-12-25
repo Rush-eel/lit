@@ -39,6 +39,8 @@
 6. `/api/sync` accepts **GET** as well as POST, because Vercel Cron sends GET requests.
 7. `SyncRun.stats["solved"]` stores LeetCode's per-difficulty totals so the Progress page shows true counts, not just the last 20 solves.
 8. `GET /api/today` computes its own streak: consecutive days with LeetCode submissions or a completed task.
+9. One-off resources longer than 75 minutes are split into sessions of an hour or less. Their task refs are `<resource id>#<part>/<parts>`, and the resource counts as done once every session is. A week's first session of a track may exceed the track's budget; later ones may not.
+10. Planning a future week never moves this week's tasks. Carry-over runs when the new week begins.
 
 ## File Map
 

@@ -1,4 +1,4 @@
-from ..content import Content
+from ..content import Content, split_ref
 from ..models import Task
 from ..planner import PRACTICE_REF
 
@@ -8,7 +8,7 @@ def task_url(task: Task, content: Content) -> str | None:
         return f"https://leetcode.com/problems/{task.ref}/"
     if task.ref == PRACTICE_REF:
         return "https://leetcode.com/contest/"
-    if task.ref and (resource := content.resource(task.ref)):
+    if task.ref and (resource := content.resource(split_ref(task.ref)[0])):
         return resource.url
     return None
 

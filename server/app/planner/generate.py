@@ -51,7 +51,8 @@ def generate_plan(snap: Snapshot, week_start: date,
     for track in TRACK_IDS:
         if track == "coding" or track not in remaining:
             continue
-        focus_topic, quant = quant_drafts(snap, track, remaining[track], excluded)
+        focus_topic, quant = quant_drafts(snap, track, remaining[track], excluded,
+                                          started=kept_by_track[track] > 0)
         if focus_topic:
             plan.focus.append(focus_topic)
         drafts += quant
