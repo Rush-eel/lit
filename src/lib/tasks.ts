@@ -34,6 +34,16 @@ export function totals(tasks: Task[]) {
   )
 }
 
-/** The daily challenge opens once today's list is finished, and on days with no list. */
-export const challengeOpen = (tasks: Pick<Task, 'status'>[]) =>
-  tasks.every((t) => t.status !== 'todo') && (tasks.length === 0 || tasks.some((t) => t.status === 'done'))
+/**
+ * The daily challenge opens once today's list is finished, with at least one task done.
+ * With a plan, a day that has nothing on it is a day off, and the challenge is open.
+ */
+export const challengeOpen = (tasks: Pick<Task, 'status'>[], hasPlan: boolean) =>
+  tasks.length === 0 ? hasPlan : tasks.every((t) => t.status !== 'todo') && tasks.some((t) => t.status === 'done')
+
+/** What still has to happen before it opens. */
+export function challengeNeeds(tasks: Pick<Task, 'status'>[]): string {
+  const left = tasks.filter((t) => t.status === 'todo').length
+  if (left === 0) return 'Add a task and finish it to unlock'
+  return `Finish ${left} ${left === 1 ? 'task' : 'tasks'} to unlock`
+}

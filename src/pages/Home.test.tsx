@@ -38,10 +38,17 @@ it('opens the challenge once the day is done', async () => {
   expect(await screen.findByRole('link', { name: 'Play' })).toHaveAttribute('href', '/play')
 })
 
+it('says what to do when everything today was skipped', async () => {
+  fakeApi([makeTask({ status: 'skipped' })], extra)
+  renderAt('/', '/', <Home />)
+  expect(await screen.findByText('Add a task and finish it to unlock')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'A free day' })).toBeInTheDocument()
+})
+
 it('keeps the game locked while there is work left, also from its own address', async () => {
   fakeApi([makeTask({})])
   renderAt('/play', '/play', <Play />)
-  expect(await screen.findByText('Finish 1 task to unlock it.')).toBeInTheDocument()
+  expect(await screen.findByText('Finish 1 task to unlock')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
 })
 

@@ -138,16 +138,22 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
     if (el.showModal) el.showModal()
     else el.setAttribute('open', '')
   }, [])
+  // Jumping to another topic from inside starts at its top.
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0
+  }, [label])
+  // Closed by the browser, so focus goes back to the stop that opened it; `onClose` follows from its event.
+  const close = () => (ref.current?.close ? ref.current.close() : onClose())
   return (
     <dialog
       ref={ref}
       aria-label={label}
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && close()}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-xl border-t border-line bg-surface p-0 text-ink backdrop:bg-black/40"
     >
       <div className="sticky top-0 z-10 flex justify-end border-b border-line bg-now px-2">
-        <Button variant="ghost" className="min-h-11" onClick={onClose}>
+        <Button variant="ghost" className="min-h-11" onClick={close}>
           <X aria-hidden className="size-4" /> Close
         </Button>
       </div>

@@ -7,7 +7,7 @@ import { DuneScene } from '../components/Dunes'
 import { Button, ErrorNote, linkButton, Loading } from '../components/ui'
 import { plural } from '../lib/journey'
 import { GOAL, makeQuestion, readBest, saveBest, SECONDS } from '../lib/sprint'
-import { challengeOpen } from '../lib/tasks'
+import { challengeNeeds, challengeOpen } from '../lib/tasks'
 
 /** The daily challenge. It opens when today's list is finished. */
 export function Play() {
@@ -16,7 +16,7 @@ export function Play() {
   const today = useToday(connected)
   // A background refresh must not end a round, so once started it stays open.
   const [started, setStarted] = useState(false)
-  if (started || (connected && today.data && challengeOpen(today.data.tasks)))
+  if (started || (settings.data && today.data && challengeOpen(today.data.tasks, connected)))
     return <Sprint onStart={() => setStarted(true)} />
   if (settings.isError || today.isError)
     return (
@@ -25,7 +25,6 @@ export function Play() {
       </div>
     )
   if (!settings.data || !today.data) return <Loading />
-  const left = today.data.tasks.filter((t) => t.status === 'todo').length
   return (
     <div className="flex flex-1 flex-col">
       <DuneScene day={0} week={0}>
@@ -33,13 +32,13 @@ export function Play() {
           <h1 className="text-4xl leading-none md:text-6xl">Mental math sprint</h1>
           <p className="mt-3 flex items-center gap-2">
             <Lock aria-hidden className="size-4" />
-            {left > 0 ? `Finish ${plural(left, 'task')} to unlock it.` : 'Finish a task to unlock it.'}
+            {challengeNeeds(today.data.tasks)}
           </p>
         </div>
       </DuneScene>
       <div className="flex-1 bg-surface px-4 py-6 md:px-8">
-        <Link to={connected ? '/today' : '/settings'} className={linkButton}>
-          {connected ? 'Go to today' : 'Connect LeetCode first'}
+        <Link to="/today" className={linkButton}>
+          Go to today
         </Link>
       </div>
     </div>

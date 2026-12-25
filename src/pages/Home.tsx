@@ -9,7 +9,7 @@ import { ErrorNote, linkButton, Loading, SectionTitle, Stats, TrackDot } from '.
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
 import { plural, recapWeek } from '../lib/journey'
 import { readBest } from '../lib/sprint'
-import { byOrder, challengeOpen, totals } from '../lib/tasks'
+import { byOrder, challengeNeeds, challengeOpen, totals } from '../lib/tasks'
 import { trackColor, trackName } from '../lib/tracks'
 
 /** Where the app opens: how it's going, what's next, and what finishing today unlocks. */
@@ -64,7 +64,7 @@ export function Home() {
       </DuneScene>
       <div className="ruled border-b border-line md:grid-cols-2">
         <UpNext tasks={tasks} todo={todo} connected={connected} />
-        <Challenge tasks={tasks} left={todo.length} connected={connected} />
+        <Challenge tasks={tasks} connected={connected} />
       </div>
       <RecapRow today={d.date} />
       <Stats
@@ -113,9 +113,9 @@ function UpNext({ tasks, todo, connected }: { tasks: Task[]; todo: Task[]; conne
     ? [now.title, undefined, '/today', 'Go to today']
     : !connected && !tasks.length
       ? ['Connect LeetCode to get your first plan', 'Add your username, weekly hours and contest date.', '/settings', 'Open settings']
-      : tasks.length
+      : tasks.some((t) => t.status === 'done')
         ? ['That’s today done', 'Rest up, or get a little ahead.', '/today', 'See today']
-        : ['A free day', 'Nothing planned. Take it off, or get a little ahead.', '/today', 'See today']
+        : ['A free day', 'Take it off, or get a little ahead.', '/today', 'See today']
   return (
     <section aria-labelledby="home-next" className="flex flex-col items-start px-4 py-5 md:px-8 md:py-6">
       {now && (
@@ -137,8 +137,8 @@ function UpNext({ tasks, todo, connected }: { tasks: Task[]; todo: Task[]; conne
 }
 
 /** The daily game: closed until today's list is finished. */
-function Challenge({ tasks, left, connected }: { tasks: Task[]; left: number; connected: boolean }) {
-  const open = connected && challengeOpen(tasks)
+function Challenge({ tasks, connected }: { tasks: Task[]; connected: boolean }) {
+  const open = challengeOpen(tasks, connected)
   const best = readBest()
   return (
     <section aria-labelledby="home-challenge" className={`flex flex-col items-start px-4 py-5 md:px-8 md:py-6 ${open ? 'bg-now!' : ''}`}>
@@ -153,7 +153,7 @@ function Challenge({ tasks, left, connected }: { tasks: Task[]; left: number; co
         ) : (
           <p className="flex min-h-10 items-center gap-2 text-sm font-medium">
             <Lock aria-hidden className="size-4 text-muted" />
-            {left > 0 ? `Finish ${plural(left, 'task')} to unlock` : 'Finish a task to unlock'}
+            {challengeNeeds(tasks)}
           </p>
         )}
       </div>

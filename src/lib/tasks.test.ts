@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Task } from '../api/types'
-import { groupByDate, minutesByTrack, totals } from './tasks'
+import { groupByDate, minutesByTrack, totals, challengeOpen } from './tasks'
 
 let id = 0
 const task = (o: Partial<Task>): Task => ({
@@ -21,4 +21,13 @@ it('sums minutes per track and ignores skipped tasks', () => {
     { track: null, planned: 15, done: 0 },
   ])
   expect(totals(tasks)).toEqual({ planned: 75, done: 30 })
+})
+
+it('opens the challenge for finished work, and on a planned day off', () => {
+  const day = (...status: ('todo' | 'done' | 'skipped')[]) => status.map((s) => ({ status: s }))
+  expect(challengeOpen(day('done', 'skipped'), false)).toBe(true)
+  expect(challengeOpen(day('done', 'todo'), true)).toBe(false)
+  expect(challengeOpen(day('skipped'), true)).toBe(false)
+  expect(challengeOpen([], true)).toBe(true)
+  expect(challengeOpen([], false)).toBe(false)
 })

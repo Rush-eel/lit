@@ -120,7 +120,7 @@ export function Today() {
                 </p>
               )}
             </>
-          ) : <AllDone any={day.done > 0} play={connected && challengeOpen(tasks)} />}
+          ) : <AllDone any={day.done > 0} play={challengeOpen(tasks, connected)} />}
         </section>
         {rest.length > 0 && (
           <section>
