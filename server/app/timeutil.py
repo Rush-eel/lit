@@ -13,3 +13,8 @@ def today_in(tz: str) -> date:
 
 def week_start_of(d: date) -> date:
     return d - timedelta(days=d.weekday())
+
+
+def local_date(now: datetime, tz: str) -> date:
+    """Calendar date in `tz` for a naive-UTC `now`."""
+    return now.replace(tzinfo=UTC).astimezone(ZoneInfo(tz)).date()

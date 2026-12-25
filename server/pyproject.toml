@@ -10,3 +10,7 @@ filterwarnings = [
 line-length = 100
 extend-exclude = ["migrations"]
 target-version = "py312"
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency injection idiom
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Body"]

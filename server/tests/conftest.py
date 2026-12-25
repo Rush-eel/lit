@@ -53,3 +53,26 @@ def app_instance(engine):
 @pytest.fixture
 def client(app_instance):
     return TestClient(app_instance)
+
+
+@pytest.fixture(autouse=True)
+def no_login_delay(monkeypatch):
+    monkeypatch.setattr("app.auth.FAILED_LOGIN_DELAY", 0)
+
+
+@pytest.fixture
+def fake_lc(app_instance):
+    from app.deps import get_leetcode, get_now
+    from tests.fakes import NOW, FakeLeetCode
+
+    fake = FakeLeetCode()
+    app_instance.dependency_overrides[get_leetcode] = lambda: fake
+    app_instance.dependency_overrides[get_now] = lambda: NOW
+    return fake
+
+
+@pytest.fixture
+def auth_client(client, fake_lc):
+    resp = client.post("/api/login", json={"password": "test-pass"})
+    assert resp.status_code == 200
+    return client
