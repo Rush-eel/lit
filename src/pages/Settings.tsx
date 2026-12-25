@@ -27,10 +27,14 @@ export function Settings() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="max-w-3xl space-y-10 px-4 py-2 pb-10 md:px-6">
-        <SettingsFormView saved={settings.data} today={today.data.date} lastSync={today.data.last_sync} />
-        <ImportSolves />
-        <Maintenance />
+      <div className="ruled flex-1 lg:grid-cols-[1.4fr_1fr]">
+        <div className="px-4 py-4 md:px-6">
+          <SettingsFormView saved={settings.data} today={today.data.date} lastSync={today.data.last_sync} />
+        </div>
+        <div className="divide-y divide-line *:px-4 *:py-4 md:*:px-6">
+          <ImportSolves />
+          <Maintenance />
+        </div>
       </div>
     </>
   )
@@ -118,7 +122,7 @@ function SettingsFormView({ saved, today, lastSync }: { saved: SettingsData; tod
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-semibold">
+      <h2 id={`${id}-title`} className="text-xl">
         Plan settings
       </h2>
       <div className="divide-y divide-line border-b border-line">
@@ -309,7 +313,7 @@ function ImportSolves() {
   return (
     <form onSubmit={submit} className="space-y-3">
       <div>
-        <h2 className="font-semibold">Import solved problems</h2>
+        <h2 className="text-xl">Import solved problems</h2>
         <p id={`${id}-hint`} className="mt-0.5 text-sm text-muted">
           For problems LeetCode doesn’t report, like ones solved long ago. One slug or problem link per line, up to{' '}
           {MAX_IMPORT_LINES.toLocaleString('en-US')}.
@@ -372,10 +376,10 @@ function Maintenance() {
   const refresh = useRefreshCatalog()
   const logout = useLogout()
   return (
-    <div className="space-y-10">
+    <>
       <section className="space-y-3">
         <div>
-          <h2 className="font-semibold">Problem list</h2>
+          <h2 className="text-xl">Problem list</h2>
           <p className="mt-0.5 text-sm text-muted">
             lit keeps a copy of LeetCode’s problem list and refreshes it weekly. Refresh now if new problems are missing.
           </p>
@@ -396,7 +400,7 @@ function Maintenance() {
         )}
       </section>
       <section className="space-y-3">
-        <h2 className="font-semibold">Session</h2>
+        <h2 className="text-xl">Session</h2>
         <div className="flex flex-wrap items-center gap-3">
           <Button className="min-h-10" onClick={() => logout.mutate()} disabled={logout.isPending}>
             {logout.isPending ? 'Logging out…' : 'Log out'}
@@ -408,6 +412,6 @@ function Maintenance() {
           )}
         </div>
       </section>
-    </div>
+    </>
   )
 }

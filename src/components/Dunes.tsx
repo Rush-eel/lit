@@ -21,8 +21,8 @@ export function DuneScene({ day, week, children }: { day: number; week: number; 
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="stars absolute inset-0" />
         <span
-          className="absolute size-16 rounded-full transition-[bottom] duration-1000 ease-out md:size-20"
-          style={{ right: '27%', bottom: `${40 + d * 34}%`, background: 'var(--sun)' }}
+          className="absolute right-[17%] size-12 rounded-full transition-[bottom] duration-1000 ease-out md:right-[27%] md:size-20"
+          style={{ bottom: `${40 + d * 34}%`, background: 'var(--sun)' }}
         />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
           <path d="M0 62C10 58 18 48 27 45C36 50 45 60 58 60C70 60 76 47 84 43C90 47 96 53 100 55V100H0Z" fill="var(--dune-1)" />
