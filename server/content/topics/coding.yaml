@@ -291,7 +291,7 @@ topics:
     est_hours: 3
     lc_tags: [sweep-line]
     importance: 3
-    target_solved: 6
+    target_solved: 5
     problems:
       - merge-intervals
       - insert-interval
