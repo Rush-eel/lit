@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 
 from sqlalchemy import func
@@ -39,6 +40,6 @@ def build_snapshot(session: Session, content: Content, today: date) -> Snapshot:
         topic_status={tp.topic_id: tp.status for tp in session.exec(select(TopicProgress))},
         resources_done=frozenset(r.resource_id for r in session.exec(select(ResourceDone))),
         today=today,
-        sessions_done=frozenset(session.exec(
+        sessions_done=Counter(session.exec(
             select(Task.ref).where(Task.status == "done", Task.ref.contains("#")))),
     )

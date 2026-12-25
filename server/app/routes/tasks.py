@@ -1,8 +1,10 @@
+from collections import Counter
 from datetime import date as Date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import or_
 from sqlmodel import Session, select
 
 from ..auth import require_auth
@@ -50,19 +52,22 @@ def _set_status(session: Session, content: Content, task: Task, status: str, now
     task.completed_at = now if status == "done" else None
     if resource is None or resource.repeat or was_done == (status == "done"):
         return
-    others = set(session.exec(select(Task.ref).where(
-        Task.status == "done", Task.id != task.id, Task.ref.startswith(resource.id))))
-    needed = set(session_refs(resource))
+    done = Counter(session.exec(select(Task.ref).where(
+        Task.status == "done", Task.id != task.id,
+        or_(Task.ref == resource.id, Task.ref.startswith(f"{resource.id}#", autoescape=True)))))
 
-    def covers(refs: set[str]) -> bool:
-        return resource.id in refs or needed <= refs
+    parts = session_refs(resource)
 
-    if covers(others) or not covers(others | {task.ref}):
-        return  # this task doesn't decide whether the resource is done
+    def rounds(refs: Counter) -> int:
+        """Times the whole resource was worked through."""
+        whole = refs[resource.id]
+        return whole if parts == [resource.id] else whole + min(refs[p] for p in parts)
+
+    without, with_task = rounds(done), rounds(done + Counter([task.ref]))
     row = session.get(ResourceDone, resource.id)
-    if status == "done" and row is None:
+    if status == "done" and with_task > without and row is None:
         session.add(ResourceDone(resource_id=resource.id, done_at=now))
-    elif status != "done" and row is not None:
+    elif status != "done" and with_task > without == 0 and row is not None:
         session.delete(row)
 
 

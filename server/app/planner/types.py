@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
@@ -54,7 +55,8 @@ class Snapshot:
     topic_status: dict[str, str]
     resources_done: frozenset[str]
     today: date
-    sessions_done: frozenset[str] = frozenset()  # refs of finished parts of split resources
+    # How often each part of a split resource was finished, by task ref.
+    sessions_done: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

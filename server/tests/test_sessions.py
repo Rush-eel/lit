@@ -26,14 +26,14 @@ def test_planner_schedules_sessions_in_order():
     _, drafts = quant_drafts(snap, "probability", 45, set())
     assert [(d.ref, d.est_minutes, d.title) for d in drafts] == [
         ("r2#1/2", 45, "Read r2 (part 1 of 2)")]
-    snap = make_snapshot(resources_done=frozenset({"r1"}), sessions_done=frozenset({"r2#1/2"}))
+    snap = make_snapshot(resources_done=frozenset({"r1"}), sessions_done={"r2#1/2": 1})
     _, drafts = quant_drafts(snap, "probability", 45, set())
     assert [d.ref for d in drafts] == ["r2#2/2"]
 
 
 def test_unticked_resource_is_planned_again_from_the_start():
     snap = make_snapshot(resources_done=frozenset({"r1"}),
-                         sessions_done=frozenset({"r2#1/2", "r2#2/2"}))
+                         sessions_done={"r2#1/2": 1, "r2#2/2": 1})
     assert quant_drafts(snap, "probability", 45, set())[1][0].ref == "r2#1/2"
 
 
@@ -98,3 +98,32 @@ def test_full_week_fits_the_budget_and_next_week_continues(session):
     nxt = [t.ref for t in session.exec(select(Task).where(Task.plan_id == ahead.id))
            if t.track == "probability"]
     assert nxt == [f"{LECTURES}#2/3"]
+
+
+def test_redoing_an_unticked_resource_marks_it_done_again(auth_client, session):
+    def finish_round():
+        states = []
+        for ref in session_refs(get_content().resource(LECTURES)):
+            auth_client.patch(f"/api/tasks/{add(session, ref)}", json={"status": "done"})
+            session.expire_all()
+            states.append(session.get(ResourceDone, LECTURES) is not None)
+        return states
+
+    assert finish_round() == [False, False, True]
+    auth_client.delete(f"/api/resources/{LECTURES}/done")
+    assert finish_round() == [False, False, True]
+
+
+def test_redoing_an_unsplit_resource_marks_it_done_again(auth_client, session):
+    rid = next(r.id for t in get_content().topics.values() for r in t.resources
+               if not r.repeat and r.est_minutes <= 75)
+    for _ in range(2):
+        auth_client.patch(f"/api/tasks/{add(session, rid)}", json={"status": "done"})
+        session.expire_all()
+        assert session.get(ResourceDone, rid) is not None
+        auth_client.delete(f"/api/resources/{rid}/done")
+
+
+def test_second_round_continues_in_order():
+    snap = make_snapshot(resources_done=frozenset({"r1"}), sessions_done={"r2#1/2": 2, "r2#2/2": 1})
+    assert quant_drafts(snap, "probability", 45, set())[1][0].ref == "r2#2/2"

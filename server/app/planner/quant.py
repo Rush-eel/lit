@@ -10,8 +10,9 @@ def _sessions(snap: Snapshot, r: Resource, excluded: set[str]) -> list[Draft]:
     if r.id in excluded or (not r.repeat and r.id in snap.resources_done):
         return []
     refs = session_refs(r)
-    # Every session done but the resource un-ticked on the roadmap: go through it again.
-    todo = [ref for ref in refs if ref not in snap.sessions_done] or refs
+    # Usually 0 rounds. More if the resource was finished and then un-ticked on the roadmap.
+    rounds = min(snap.sessions_done.get(ref, 0) for ref in refs)
+    todo = [ref for ref in refs if snap.sessions_done.get(ref, 0) == rounds]
     drafts = []
     for ref in todo:
         if ref in excluded:
