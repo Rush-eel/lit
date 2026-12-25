@@ -1,0 +1,364 @@
+# Coding track. lc_tags are LeetCode tag slugs; problems are curated slugs tried before the general catalog.
+# importance = contest weight (1-5). target_solved = solved count at which the topic is considered strong.
+track: coding
+topics:
+  - id: cp-arrays-hashing
+    name: "Arrays & hashing"
+    order: 1
+    prereqs: []
+    est_hours: 6
+    lc_tags: [array, hash-table]
+    importance: 3
+    target_solved: 25
+    problems:
+      - contains-duplicate
+      - valid-anagram
+      - two-sum
+      - group-anagrams
+      - top-k-frequent-elements
+      - product-of-array-except-self
+      - longest-consecutive-sequence
+      - valid-sudoku
+  - id: cp-two-pointers
+    name: "Two pointers"
+    order: 2
+    prereqs: [cp-arrays-hashing]
+    est_hours: 4
+    lc_tags: [two-pointers]
+    importance: 3
+    target_solved: 15
+    problems:
+      - valid-palindrome
+      - two-sum-ii-input-array-is-sorted
+      - 3sum
+      - container-with-most-water
+      - sort-colors
+      - trapping-rain-water
+  - id: cp-prefix-sums
+    name: "Prefix sums"
+    order: 3
+    prereqs: [cp-arrays-hashing]
+    est_hours: 4
+    lc_tags: [prefix-sum]
+    importance: 4
+    target_solved: 12
+    problems:
+      - range-sum-query-immutable
+      - find-pivot-index
+      - subarray-sum-equals-k
+      - continuous-subarray-sum
+      - subarray-sums-divisible-by-k
+      - range-sum-query-2d-immutable
+  - id: cp-sliding-window
+    name: "Sliding window"
+    order: 4
+    prereqs: [cp-two-pointers]
+    est_hours: 4
+    lc_tags: [sliding-window]
+    importance: 3
+    target_solved: 12
+    problems:
+      - best-time-to-buy-and-sell-stock
+      - longest-substring-without-repeating-characters
+      - longest-repeating-character-replacement
+      - permutation-in-string
+      - minimum-window-substring
+      - sliding-window-maximum
+  - id: cp-stack
+    name: "Stack"
+    order: 5
+    prereqs: [cp-arrays-hashing]
+    est_hours: 3
+    lc_tags: [stack]
+    importance: 3
+    target_solved: 12
+    problems:
+      - valid-parentheses
+      - min-stack
+      - evaluate-reverse-polish-notation
+      - generate-parentheses
+      - decode-string
+      - car-fleet
+  - id: cp-monotonic-stack
+    name: "Monotonic stack"
+    order: 6
+    prereqs: [cp-stack]
+    est_hours: 3
+    lc_tags: [monotonic-stack]
+    importance: 3
+    target_solved: 8
+    problems:
+      - next-greater-element-i
+      - daily-temperatures
+      - next-greater-element-ii
+      - online-stock-span
+      - sum-of-subarray-minimums
+      - largest-rectangle-in-histogram
+  - id: cp-binary-search
+    name: "Binary search"
+    order: 7
+    prereqs: [cp-arrays-hashing]
+    est_hours: 5
+    lc_tags: [binary-search]
+    importance: 5
+    target_solved: 15
+    problems:
+      - binary-search
+      - search-a-2d-matrix
+      - koko-eating-bananas
+      - find-minimum-in-rotated-sorted-array
+      - search-in-rotated-sorted-array
+      - time-based-key-value-store
+      - capacity-to-ship-packages-within-d-days
+      - split-array-largest-sum
+      - median-of-two-sorted-arrays
+  - id: cp-linked-list
+    name: "Linked list"
+    order: 8
+    prereqs: [cp-arrays-hashing]
+    est_hours: 4
+    lc_tags: [linked-list]
+    importance: 2
+    target_solved: 10
+    problems:
+      - reverse-linked-list
+      - merge-two-sorted-lists
+      - linked-list-cycle
+      - reorder-list
+      - remove-nth-node-from-end-of-list
+      - add-two-numbers
+      - copy-list-with-random-pointer
+      - find-the-duplicate-number
+      - lru-cache
+      - merge-k-sorted-lists
+  - id: cp-trees
+    name: "Trees"
+    order: 9
+    prereqs: [cp-arrays-hashing]
+    est_hours: 8
+    lc_tags: [tree, binary-tree, binary-search-tree]
+    importance: 4
+    target_solved: 20
+    problems:
+      - invert-binary-tree
+      - maximum-depth-of-binary-tree
+      - same-tree
+      - diameter-of-binary-tree
+      - balanced-binary-tree
+      - subtree-of-another-tree
+      - lowest-common-ancestor-of-a-binary-search-tree
+      - binary-tree-level-order-traversal
+      - binary-tree-right-side-view
+      - count-good-nodes-in-binary-tree
+      - validate-binary-search-tree
+      - kth-smallest-element-in-a-bst
+      - construct-binary-tree-from-preorder-and-inorder-traversal
+      - binary-tree-maximum-path-sum
+      - serialize-and-deserialize-binary-tree
+  - id: cp-heap
+    name: "Heap / priority queue"
+    order: 10
+    prereqs: [cp-trees]
+    est_hours: 4
+    lc_tags: [heap-priority-queue]
+    importance: 4
+    target_solved: 12
+    problems:
+      - kth-largest-element-in-a-stream
+      - last-stone-weight
+      - k-closest-points-to-origin
+      - kth-largest-element-in-an-array
+      - task-scheduler
+      - design-twitter
+      - find-median-from-data-stream
+  - id: cp-backtracking
+    name: "Backtracking"
+    order: 11
+    prereqs: [cp-trees]
+    est_hours: 5
+    lc_tags: [backtracking]
+    importance: 3
+    target_solved: 12
+    problems:
+      - subsets
+      - combination-sum
+      - permutations
+      - subsets-ii
+      - combination-sum-ii
+      - letter-combinations-of-a-phone-number
+      - word-search
+      - palindrome-partitioning
+      - n-queens
+  - id: cp-graphs
+    name: "Graphs (BFS/DFS)"
+    order: 12
+    prereqs: [cp-trees]
+    est_hours: 8
+    lc_tags: [graph, breadth-first-search]
+    importance: 5
+    target_solved: 25
+    problems:
+      - number-of-islands
+      - max-area-of-island
+      - clone-graph
+      - rotting-oranges
+      - number-of-provinces
+      - pacific-atlantic-water-flow
+      - surrounded-regions
+      - course-schedule
+      - course-schedule-ii
+      - word-ladder
+  - id: cp-advanced-graphs
+    name: "Advanced graphs (Dijkstra, topo sort, union-find)"
+    order: 13
+    prereqs: [cp-graphs, cp-heap]
+    est_hours: 8
+    lc_tags: [shortest-path, topological-sort, union-find]
+    importance: 5
+    target_solved: 15
+    problems:
+      - redundant-connection
+      - number-of-operations-to-make-network-connected
+      - network-delay-time
+      - find-eventual-safe-states
+      - path-with-minimum-effort
+      - min-cost-to-connect-all-points
+      - cheapest-flights-within-k-stops
+      - swim-in-rising-water
+      - reconstruct-itinerary
+  - id: cp-dp-1d
+    name: "1-D dynamic programming"
+    order: 14
+    prereqs: [cp-backtracking]
+    est_hours: 8
+    lc_tags: [dynamic-programming]
+    importance: 5
+    target_solved: 20
+    problems:
+      - climbing-stairs
+      - min-cost-climbing-stairs
+      - house-robber
+      - house-robber-ii
+      - decode-ways
+      - coin-change
+      - maximum-product-subarray
+      - word-break
+      - longest-increasing-subsequence
+      - partition-equal-subset-sum
+      - longest-palindromic-substring
+      - palindromic-substrings
+  - id: cp-dp-2d
+    name: "2-D dynamic programming"
+    order: 15
+    prereqs: [cp-dp-1d]
+    est_hours: 10
+    lc_tags: [dynamic-programming]
+    importance: 5
+    target_solved: 40
+    problems:
+      - unique-paths
+      - longest-common-subsequence
+      - best-time-to-buy-and-sell-stock-with-cooldown
+      - coin-change-ii
+      - target-sum
+      - interleaving-string
+      - edit-distance
+      - longest-increasing-path-in-a-matrix
+      - distinct-subsequences
+      - burst-balloons
+      - regular-expression-matching
+  - id: cp-greedy
+    name: "Greedy"
+    order: 16
+    prereqs: [cp-two-pointers]
+    est_hours: 5
+    lc_tags: [greedy]
+    importance: 4
+    target_solved: 15
+    problems:
+      - maximum-subarray
+      - jump-game
+      - jump-game-ii
+      - gas-station
+      - hand-of-straights
+      - merge-triplets-to-form-target-triplet
+      - partition-labels
+      - valid-parenthesis-string
+  - id: cp-intervals
+    name: "Intervals & sweep line"
+    order: 17
+    prereqs: [cp-greedy]
+    est_hours: 3
+    lc_tags: [sweep-line]
+    importance: 3
+    target_solved: 6
+    problems:
+      - merge-intervals
+      - insert-interval
+      - non-overlapping-intervals
+      - minimum-number-of-arrows-to-burst-balloons
+      - minimum-interval-to-include-each-query
+  - id: cp-math
+    name: "Math & number theory"
+    order: 18
+    prereqs: [cp-arrays-hashing]
+    est_hours: 6
+    lc_tags: [math, number-theory, combinatorics]
+    importance: 5
+    target_solved: 20
+    problems:
+      - happy-number
+      - plus-one
+      - rotate-image
+      - spiral-matrix
+      - powx-n
+      - multiply-strings
+      - count-primes
+      - greatest-common-divisor-of-strings
+      - ugly-number-ii
+      - count-good-numbers
+  - id: cp-bit-manipulation
+    name: "Bit manipulation"
+    order: 19
+    prereqs: [cp-arrays-hashing]
+    est_hours: 3
+    lc_tags: [bit-manipulation]
+    importance: 3
+    target_solved: 10
+    problems:
+      - single-number
+      - number-of-1-bits
+      - counting-bits
+      - missing-number
+      - reverse-bits
+      - sum-of-two-integers
+      - reverse-integer
+  - id: cp-tries
+    name: "Tries"
+    order: 20
+    prereqs: [cp-trees]
+    est_hours: 3
+    lc_tags: [trie]
+    importance: 2
+    target_solved: 6
+    problems:
+      - implement-trie-prefix-tree
+      - design-add-and-search-words-data-structure
+      - replace-words
+      - longest-word-in-dictionary
+      - word-search-ii
+  - id: cp-range-queries
+    name: "Segment trees & Fenwick trees"
+    order: 21
+    prereqs: [cp-prefix-sums, cp-trees]
+    est_hours: 6
+    lc_tags: [segment-tree, binary-indexed-tree]
+    importance: 3
+    target_solved: 6
+    problems:
+      - range-sum-query-mutable
+      - my-calendar-i
+      - count-of-smaller-numbers-after-self
+      - reverse-pairs
+      - count-of-range-sum
+      - falling-squares

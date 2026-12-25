@@ -1,0 +1,67 @@
+# Brainteasers. bt-weekly is a repeat drill once the sets are done.
+track: brainteasers
+topics:
+  - id: bt-green-book
+    name: "Green Book brain teasers"
+    order: 1
+    prereqs: []
+    est_hours: 10
+    resources:
+      - id: bt-gb-21-23
+        type: book
+        title: "Green Book 2.1-2.3: problem simplification, logic, out-of-the-box thinking"
+        ref: "Green Book sections 2.1-2.3"
+        est_minutes: 120
+      - id: bt-gb-24-26
+        type: book
+        title: "Green Book 2.4-2.6: symmetry, series summation, pigeonhole"
+        ref: "Green Book sections 2.4-2.6"
+        est_minutes: 120
+      - id: bt-gb-27-29
+        type: book
+        title: "Green Book 2.7-2.9: modular arithmetic, induction, contradiction"
+        ref: "Green Book sections 2.7-2.9"
+        est_minutes: 120
+  - id: bt-brainstellar
+    name: "Brainstellar puzzle sets"
+    order: 2
+    prereqs: [bt-green-book]
+    est_hours: 8
+    resources:
+      - id: bt-bs-easy
+        type: site
+        title: "Brainstellar: 8 easy puzzles"
+        ref: "brainstellar.com"
+        url: "https://brainstellar.com"
+        est_minutes: 60
+      - id: bt-bs-medium
+        type: site
+        title: "Brainstellar: 6 medium puzzles"
+        ref: "brainstellar.com"
+        url: "https://brainstellar.com"
+        est_minutes: 90
+      - id: bt-bs-prob
+        type: site
+        title: "Brainstellar: 6 probability puzzles"
+        ref: "brainstellar.com/puzzles/probability"
+        url: "https://brainstellar.com/puzzles/probability"
+        est_minutes: 90
+      - id: bt-bs-hard
+        type: site
+        title: "Brainstellar: 4 hard puzzles"
+        ref: "brainstellar.com"
+        url: "https://brainstellar.com"
+        est_minutes: 90
+  - id: bt-weekly
+    name: "Weekly puzzle practice"
+    order: 3
+    prereqs: [bt-brainstellar]
+    est_hours: 1
+    resources:
+      - id: bt-weekly-set
+        type: practice
+        title: "Solve 3 new puzzles (Brainstellar or Heard on the Street) and write up solutions"
+        ref: "Brainstellar / Crack, Heard on the Street"
+        url: "https://brainstellar.com"
+        est_minutes: 45
+        repeat: true

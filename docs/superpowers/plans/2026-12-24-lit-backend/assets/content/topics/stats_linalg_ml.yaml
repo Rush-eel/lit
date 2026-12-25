@@ -1,0 +1,164 @@
+# Stats, linear algebra & ML. Prereqs may reference topics in other tracks.
+track: stats_linalg_ml
+topics:
+  - id: la-foundations
+    name: "Vectors, matrices & linear transformations"
+    order: 1
+    prereqs: []
+    est_hours: 8
+    resources:
+      - id: la-3b1b-1-4
+        type: video
+        title: "3Blue1Brown Essence of Linear Algebra ch. 1-4"
+        ref: "3Blue1Brown, ch. 1-4"
+        url: "https://www.3blue1brown.com/topics/linear-algebra"
+        est_minutes: 60
+      - id: la-1806-1-4
+        type: video
+        title: "MIT 18.06 Lectures 1-4: elimination, multiplication, inverses, LU"
+        ref: "MIT 18.06 (Strang), Lectures 1-4"
+        url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        est_minutes: 200
+  - id: la-subspaces
+    name: "Subspaces, rank & determinants"
+    order: 2
+    prereqs: [la-foundations]
+    est_hours: 10
+    resources:
+      - id: la-3b1b-5-8
+        type: video
+        title: "3Blue1Brown ch. 5-8: 3D transforms, determinant, inverse, column/null space"
+        ref: "3Blue1Brown, ch. 5-8"
+        url: "https://www.3blue1brown.com/topics/linear-algebra"
+        est_minutes: 50
+      - id: la-1806-5-10
+        type: video
+        title: "MIT 18.06 Lectures 5-10: vector spaces and the four fundamental subspaces"
+        ref: "MIT 18.06, Lectures 5-10"
+        url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        est_minutes: 300
+      - id: la-1806-18-20
+        type: video
+        title: "MIT 18.06 Lectures 18-20: determinants"
+        ref: "MIT 18.06, Lectures 18-20"
+        url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        est_minutes: 150
+  - id: la-eigen-svd
+    name: "Eigenvalues, symmetric matrices & SVD"
+    order: 3
+    prereqs: [la-subspaces]
+    est_hours: 10
+    resources:
+      - id: la-3b1b-13-14
+        type: video
+        title: "3Blue1Brown ch. 13-14: change of basis, eigenvectors"
+        ref: "3Blue1Brown, ch. 13-14"
+        url: "https://www.3blue1brown.com/topics/linear-algebra"
+        est_minutes: 40
+      - id: la-1806-21-29
+        type: video
+        title: "MIT 18.06 Lectures 21, 22, 25, 27, 29: eigenvalues, diagonalization, positive definite, SVD"
+        ref: "MIT 18.06, Lectures 21-22, 25, 27, 29"
+        url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        est_minutes: 250
+      - id: la-gb3
+        type: book
+        title: "Green Book ch. 3: linear algebra section problems"
+        ref: "Green Book ch. 3"
+        est_minutes: 90
+  - id: stats-estimation
+    name: "Estimation & maximum likelihood"
+    order: 4
+    prereqs: [prob-continuous]
+    est_hours: 8
+    resources:
+      - id: stats-est-18650
+        type: video
+        title: "MIT 18.650 lectures on parametric inference and maximum likelihood"
+        ref: "MIT 18.650 (Rigollet), parametric inference & MLE lectures"
+        url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/"
+        est_minutes: 240
+  - id: stats-hypothesis-testing
+    name: "Hypothesis testing"
+    order: 5
+    prereqs: [stats-estimation]
+    est_hours: 6
+    resources:
+      - id: stats-ht-18650
+        type: video
+        title: "MIT 18.650 lectures on hypothesis testing"
+        ref: "MIT 18.650, hypothesis testing lectures"
+        url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/"
+        est_minutes: 240
+  - id: stats-linear-regression
+    name: "Linear regression & least squares"
+    order: 6
+    prereqs: [stats-estimation, la-foundations]
+    est_hours: 8
+    resources:
+      - id: stats-lr-1806
+        type: video
+        title: "MIT 18.06 Lectures 15-16: projections and least squares"
+        ref: "MIT 18.06, Lectures 15-16"
+        url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        est_minutes: 100
+      - id: stats-lr-islr3
+        type: book
+        title: "ISLR ch. 3: linear regression (read + lab)"
+        ref: "James et al., An Introduction to Statistical Learning, ch. 3"
+        url: "https://www.statlearning.com"
+        est_minutes: 240
+  - id: ml-bias-variance
+    name: "Bias-variance & resampling"
+    order: 7
+    prereqs: [stats-linear-regression]
+    est_hours: 6
+    resources:
+      - id: ml-bv-islr2
+        type: book
+        title: "ISLR ch. 2: statistical learning and the bias-variance trade-off"
+        ref: "ISLR ch. 2"
+        url: "https://www.statlearning.com"
+        est_minutes: 150
+      - id: ml-bv-islr5
+        type: book
+        title: "ISLR ch. 5: cross-validation and the bootstrap"
+        ref: "ISLR ch. 5"
+        url: "https://www.statlearning.com"
+        est_minutes: 150
+  - id: ml-classification
+    name: "Classification"
+    order: 8
+    prereqs: [stats-linear-regression]
+    est_hours: 6
+    resources:
+      - id: ml-cls-islr4
+        type: book
+        title: "ISLR ch. 4: logistic regression, LDA, naive Bayes"
+        ref: "ISLR ch. 4"
+        url: "https://www.statlearning.com"
+        est_minutes: 200
+  - id: ml-regularization
+    name: "Regularization & model selection"
+    order: 9
+    prereqs: [ml-bias-variance]
+    est_hours: 6
+    resources:
+      - id: ml-reg-islr6
+        type: book
+        title: "ISLR ch. 6: ridge, lasso, model selection"
+        ref: "ISLR ch. 6"
+        url: "https://www.statlearning.com"
+        est_minutes: 200
+  - id: ml-pca
+    name: "PCA & unsupervised learning"
+    order: 10
+    prereqs: [la-eigen-svd, ml-bias-variance]
+    est_hours: 5
+    resources:
+      - id: ml-pca-islr12
+        type: book
+        title: "ISLR ch. 12: PCA and clustering"
+        ref: "ISLR ch. 12"
+        url: "https://www.statlearning.com"
+        est_minutes: 180
