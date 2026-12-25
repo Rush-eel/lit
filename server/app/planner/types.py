@@ -89,3 +89,13 @@ class WeeklyPlan:
     hours_budget: float
     focus: list[FocusTopic] = field(default_factory=list)
     tasks: list[PlannedTask] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Draft:
+    """A task before scheduling assigns it a date."""
+    title: str
+    kind: str
+    ref: str | None
+    track: str
+    est_minutes: int
