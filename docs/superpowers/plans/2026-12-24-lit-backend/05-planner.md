@@ -310,7 +310,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: `Snapshot`, `Topic`, factory (Task 9).
 - Produces (`app.planner.focus`):
-  - `solved_in_topic(snap, topic) -> int`: max of (max `tag_solved` over `lc_tags`) and (count of solves whose problem has any of `lc_tags`)
+  - `solved_in_topic(snap, topic) -> int`: max of (max `tag_solved` over `lc_tags`) and (count of solves whose problem has any of `lc_tags` OR whose slug is in the topic's curated `problems` list)
+  - `last_practiced` uses the same solve set (tag match OR curated slug)
   - `last_practiced(snap, topic) -> datetime | None`
   - `topic_done(snap, topic) -> bool`
   - `prereq_satisfied(snap, topic_id) -> bool`, `missing_prereqs(snap, topic) -> list[str]`
@@ -329,8 +330,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 `server/tests/test_planner_focus.py`:
 ```python
-from app.planner.focus import (missing_prereqs, quant_topic_queue, rank_coding_topics,
-                               solved_in_topic, topic_done)
+from dataclasses import replace
+
+from app.planner.focus import (last_practiced, missing_prereqs, quant_topic_queue,
+                               rank_coding_topics, solved_in_topic, topic_done)
 from tests.planner_factory import make_snapshot, solve
 
 
@@ -367,6 +370,14 @@ def test_solved_counts_from_solves_when_higher():
     snap = make_snapshot(tag_solved={"array": 1},
                          solves={s: solve(s, 1) for s in ("a1", "a2", "a3")})
     assert solved_in_topic(snap, snap.content.topics["cp-a"]) == 3
+
+
+def test_curated_solves_count_without_tag():
+    # d1 is tagged dynamic-programming, not graph, but is curated for this topic
+    snap = make_snapshot(solves={"d1": solve("d1", 2)})
+    topic = replace(snap.content.topics["cp-c"], problems=("d1",))
+    assert solved_in_topic(snap, topic) == 1
+    assert last_practiced(snap, topic) == snap.solves["d1"].last_solved_at
 
 
 def test_ties_break_by_order():
@@ -430,10 +441,12 @@ STALE_DAYS = 14
 
 
 def _topic_solves(snap: Snapshot, topic: Topic):
+    """Solves that count for a topic: tag match, or listed in the topic's curated problems."""
     tags = set(topic.lc_tags)
+    curated = set(topic.problems)
     for s in snap.solves.values():
         p = snap.problems.get(s.slug)
-        if p is not None and tags.intersection(p.tags):
+        if s.slug in curated or (p is not None and tags.intersection(p.tags)):
             yield s
 
 
