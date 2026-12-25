@@ -141,6 +141,7 @@ function Next({ next }: { next: RecapData['next'] }) {
       <p className="text-sm text-muted">
         {when}
         {next.ready && `, ${formatMinutes(next.minutes)} planned`}
+        {!next.ready && next.past && ', no plan'}
       </p>
       {next.ready ? (
         <>
@@ -156,7 +157,7 @@ function Next({ next }: { next: RecapData['next'] }) {
             Open that week
           </Link>
         </>
-      ) : connected ? (
+      ) : connected && !next.past ? (
         <PlanWeekButton mondays={[next.week_start]} label="Plan it now" className="mt-3" />
       ) : null}
     </div>

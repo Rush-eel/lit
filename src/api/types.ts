@@ -149,7 +149,7 @@ export interface Recap {
   /** The coding topic that gained the most problems. */
   grew: (TopicRef & { gain: number; solved: number; target: number }) | null
   finished: TopicRef[]
-  next: { week_start: string; ready: boolean; minutes: number; focus: TopicRef[] }
+  next: { week_start: string; ready: boolean; past: boolean; minutes: number; focus: TopicRef[] }
 }
 
 /** What a five-minute day changed; send it back to undo. */

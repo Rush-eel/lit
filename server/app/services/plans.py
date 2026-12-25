@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -67,8 +67,11 @@ def _carry_over(session: Session, plan: Plan, today: date) -> None:
         return
     here = {t.ref for t in week_tasks(session, plan.week_start) if t.ref}
     todo = session.exec(
-        select(Task).where(Task.plan_id == prev.id, Task.status == "todo",
-                           Task.date < plan.week_start)  # one already moved here stays put
+        # By week as well as by plan: a task can be moved out of the week that planned it. One
+        # already moved into this week stays put.
+        select(Task).where(Task.status == "todo", Task.date < plan.week_start,
+                           or_(Task.plan_id == prev.id,
+                               and_(Task.plan_id.is_not(None), Task.date >= prev.week_start)))
         .order_by(Task.date.desc(), Task.id.desc())
     ).all()
     moved = 0

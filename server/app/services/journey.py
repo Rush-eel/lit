@@ -177,6 +177,7 @@ def recap_payload(session: Session, content: Content, start: date, today: date) 
         "grew": _grew_most(session, content, snap, new, start),
         "finished": [_topic_view(content.topics[i]) for i, d in done_topics.items()
                      if start <= d < end],
-        "next": {"week_start": end, "ready": plan is not None, "minutes": _minutes(coming)[1],
+        "next": {"week_start": end, "ready": plan is not None,
+                 "past": end < week_start_of(today), "minutes": _minutes(coming)[1],
                  "focus": [_topic_view(t) for t in focus]},
     }

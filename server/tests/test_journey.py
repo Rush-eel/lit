@@ -96,6 +96,8 @@ def test_recap(auth_client, session):
     assert [x["slug"] for x in body["problems"]] == ["contains-duplicate", "two-sum"]
     assert body["grew"]["id"] == "cp-arrays-hashing" and body["grew"]["gain"] == 2
     assert body["next"]["week_start"] == str(MON) and body["next"]["ready"] is False
+    assert body["next"]["past"] is False
+    assert auth_client.get(f"/api/recap/{OLD}").json()["next"]["past"] is True
 
 
 def test_recap_growth_uses_leetcode_counts_from_before_the_week(auth_client, session):
@@ -173,3 +175,9 @@ def test_short_day_on_the_last_study_day_moves_into_next_week(auth_client, sessi
     get_or_create_plan(session, get_content(), nxt, nxt, later)
     session.expire_all()
     assert (session.get(Task, moved).date, session.get(Task, moved).status) == (nxt, "todo")
+    # Left undone there, it is carried on again and not forgotten on a past day.
+    after = nxt + timedelta(days=7)
+    get_or_create_plan(session, get_content(), after, after, later + timedelta(days=7))
+    session.expire_all()
+    left = session.get(Task, moved)
+    assert left.status == "skipped" or left.date >= after

@@ -12,7 +12,7 @@ const recap: RecapData = {
   problems: [{ slug: 'two-sum', title: 'Two Sum', difficulty: 'Easy', url: 'https://leetcode.com/problems/two-sum/' }],
   grew: { id: 'cp-arrays-hashing', name: 'Arrays & hashing', track: 'coding', gain: 1, solved: 11, target: 25 },
   finished: [],
-  next: { week_start: '2026-12-21', ready: true, minutes: 360, focus: [{ id: 'cp-stack', name: 'Stack', track: 'coding' }] },
+  next: { week_start: '2026-12-21', ready: true, past: false, minutes: 360, focus: [{ id: 'cp-stack', name: 'Stack', track: 'coding' }] },
 }
 
 it('sums the week up and points at the next one', async () => {
@@ -32,6 +32,13 @@ it('is kind about a quiet week and offers to plan the next', async () => {
   renderAt('/recap/2026-12-14', '/recap/:monday', <Recap />)
   expect(await screen.findByRole('heading', { name: /A quiet week/ })).toBeInTheDocument()
   expect(await screen.findByRole('button', { name: /Plan it now/ })).toBeInTheDocument()
+})
+
+it('does not offer to plan a week that is over', async () => {
+  fakeApi([], { 'GET /api/recap/2026-11-02': { ...recap, week_start: '2026-11-02', next: { week_start: '2026-11-09', ready: false, past: true, minutes: 0, focus: [] } } })
+  renderAt('/recap/2026-11-02', '/recap/:monday', <Recap />)
+  expect(await screen.findByText(/Week of November 9, no plan/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Plan it now/ })).not.toBeInTheDocument()
 })
 
 it('maps every week, with finished topics and a way into each recap', async () => {
