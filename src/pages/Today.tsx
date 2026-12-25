@@ -50,7 +50,7 @@ export function Today() {
             <Panel>
               <ul className="divide-y divide-line">
                 {tasks.map((t) => (
-                  <TaskRow key={t.id} task={t} />
+                  <TaskRow key={t.id} task={t} editable />
                 ))}
               </ul>
             </Panel>
