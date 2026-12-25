@@ -77,3 +77,14 @@ def auth_client(client, fake_lc):
     resp = client.post("/api/login", json={"password": "test-pass"})
     assert resp.status_code == 200
     return client
+
+
+@pytest.fixture
+def clock(app_instance, fake_lc):
+    """Sets the time the app sees."""
+    from app.deps import get_now
+
+    def set_to(now):
+        app_instance.dependency_overrides[get_now] = lambda: now
+
+    return set_to

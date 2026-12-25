@@ -207,3 +207,52 @@ def test_reviews_wait_until_they_are_due():
     _, drafts = coding_drafts(make_snapshot(reviews={"a1": due}), 200, set(), "phase2", False)
     tasks = schedule(drafts, [TODAY + i * DAY for i in range(5)], 120, [])
     assert next(t.date for t in tasks if t.ref == "a1") >= due
+
+
+@pytest.mark.parametrize("later", [timedelta(0), 7 * DAY])
+def test_the_solve_that_set_a_review_never_finishes_it(auth_client, ready, fake_lc, clock, later):
+    empty_plan(ready, MON)
+    empty_plan(ready, NEXT)
+    write(auth_client)
+    fake_lc.recent = [RecentAc(slug="two-sum", timestamp=NOW + timedelta(hours=1))]
+    clock(NOW + timedelta(hours=2) + later)
+    auth_client.post("/api/sync")
+    review, = open_reviews(ready)
+    assert review.date == WED + 7 * DAY
+
+
+def test_solving_on_the_reviews_day_finishes_it(auth_client, ready, fake_lc, clock):
+    empty_plan(ready, MON)
+    empty_plan(ready, NEXT)
+    write(auth_client)
+    fake_lc.recent = [RecentAc(slug="two-sum", timestamp=NOW + 7 * DAY)]
+    clock(NOW + 7 * DAY + timedelta(hours=1))
+    auth_client.post("/api/sync")
+    assert open_reviews(ready) == []
+
+
+def test_moving_an_entry_back_a_day_is_not_an_extra_solve(auth_client, ready):
+    this = empty_plan(ready, MON)
+    ready.add(Task(plan_id=this, date=WED, title="Two Sum (Easy)", kind="lc_problem", ref="two-sum"))
+    ready.commit()
+    entry = write(auth_client, outcome="stuck").json()["id"]
+    auth_client.put(f"/api/journal/entries/{entry}", json={"date": str(WED - DAY), "outcome": "stuck"})
+    p, = auth_client.get("/api/journal").json()["problems"]
+    assert p["next_review"] == str(WED + DAY)
+
+
+@pytest.mark.parametrize("with_entry", [False, True])
+def test_getting_it_after_being_stuck_counts_on_the_day_you_did(auth_client, ready, clock, with_entry):
+    this = empty_plan(ready, MON)
+    empty_plan(ready, NEXT)
+    ready.add(Task(plan_id=this, date=WED, title="Two Sum (Easy)", kind="lc_problem", ref="two-sum"))
+    ready.commit()
+    write(auth_client, outcome="stuck")
+    review, = open_reviews(ready)
+    clock(NOW + 7 * DAY)
+    if with_entry:
+        write(auth_client, date=str(WED + 7 * DAY))
+    else:
+        auth_client.patch(f"/api/tasks/{review.id}", json={"status": "done"})
+    assert auth_client.get(f"/api/recap/{MON}").json()["problems"] == []
+    assert [p["slug"] for p in auth_client.get(f"/api/recap/{NEXT}").json()["problems"]] == ["two-sum"]

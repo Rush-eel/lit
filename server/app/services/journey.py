@@ -24,7 +24,6 @@ from ..timeutil import local_date, week_start_of
 from .snapshot import build_snapshot
 
 WEEK = timedelta(days=7)
-NOT_NEW = (REVIEW_PREFIX, RECALL_PREFIX)  # tasks about problems solved before
 
 
 def _week(session: Session, start: date) -> list[Task]:
@@ -45,16 +44,26 @@ def _first_solves(session: Session, tz: str) -> dict[str, date]:
     solves = list(session.exec(select(Solve)))
     first = {s.slug: local_date(s.first_solved_at, tz) for s in solves if s.source == "sync"}
     imported = {s.slug for s in solves} - first.keys()
-    # A task finished by writing "got stuck" isn't a solve.
-    outcomes: dict[str, set[str]] = defaultdict(set)
-    for slug, outcome in session.exec(select(Attempt.slug, Attempt.outcome)):
-        outcomes[slug].add(outcome)
-    stuck = {slug for slug, seen in outcomes.items() if seen == {"stuck"}}
+    # A task finished by writing "got stuck" isn't a solve. Getting it later is, even as a review.
+    stuck: dict[str, set[date]] = defaultdict(set)
+    solved: dict[str, set[date]] = defaultdict(set)
+    began_stuck: dict[str, date] = {}
+    for a in session.exec(select(Attempt).order_by(Attempt.date, Attempt.id)):
+        (stuck if a.outcome == "stuck" else solved)[a.slug] |= {a.date, local_date(a.created_at, tz)}
+        if a.outcome == "stuck" and a.slug not in solved:
+            began_stuck.setdefault(a.slug, a.date)
+        elif a.slug in began_stuck and a.slug not in imported:
+            first[a.slug] = min(first.get(a.slug, a.date), a.date)
     for t in session.exec(select(Task).where(Task.kind == "lc_problem", Task.status == "done",
                                              Task.completed_at.is_not(None))):
-        if t.ref and t.ref not in imported and t.ref not in stuck and not t.title.startswith(NOT_NEW):
-            day = local_date(t.completed_at, tz)
-            first[t.ref] = min(first.get(t.ref, day), day)
+        if not t.ref or t.ref in imported or t.title.startswith(RECALL_PREFIX):
+            continue
+        day = local_date(t.completed_at, tz)
+        if day in stuck[t.ref] - solved[t.ref]:
+            continue
+        if t.title.startswith(REVIEW_PREFIX) and day <= began_stuck.get(t.ref, date.max):
+            continue
+        first[t.ref] = min(first.get(t.ref, day), day)
     return first
 
 

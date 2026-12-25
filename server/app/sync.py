@@ -84,9 +84,10 @@ def _apply_profile(session: Session, profile: Profile, today: date, tz: str, now
         ).all()
         for task in tasks:
             ts = latest[task.ref]
-            # A review set for later because of this very solve isn't done by solving again that day.
-            if (task.title.startswith(REVIEW_PREFIX) and task.date > today
-                    and local_date(ts, tz) <= local_date(task.created_at, tz)):
+            # A solve from the day a later review was set isn't that review, even once its day comes.
+            solved_on = local_date(ts, tz)
+            if (task.title.startswith(REVIEW_PREFIX)
+                    and solved_on < task.date and solved_on <= local_date(task.created_at, tz)):
                 continue
             if ts >= task.created_at:
                 task.status, task.completed_at = "done", ts
