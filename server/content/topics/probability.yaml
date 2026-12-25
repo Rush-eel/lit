@@ -1,0 +1,227 @@
+# Probability: Stat 110 (free videos + free book) is the backbone; Green Book and Mosteller for interview-style problems.
+track: probability
+topics:
+  - id: prob-counting
+    name: "Counting & combinatorics"
+    order: 1
+    prereqs: []
+    est_hours: 8
+    resources:
+      - id: prob-counting-l1-3
+        type: video
+        title: "Stat 110 Lectures 1-3: counting, story proofs, birthday problem"
+        ref: "Harvard Stat 110, Lectures 1-3"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 150
+      - id: prob-counting-bh1
+        type: book
+        title: "Read Blitzstein & Hwang ch. 1 and do 8 exercises"
+        ref: "Blitzstein & Hwang, Intro to Probability, ch. 1"
+        url: "http://probabilitybook.net"
+        est_minutes: 180
+      - id: prob-counting-gb42
+        type: book
+        title: "Green Book 4.1-4.2: basic probability and combinatorial analysis"
+        ref: "Zhou, A Practical Guide to Quant Finance Interviews, sections 4.1-4.2"
+        est_minutes: 120
+  - id: prob-conditional
+    name: "Conditional probability & Bayes"
+    order: 2
+    prereqs: [prob-counting]
+    est_hours: 8
+    resources:
+      - id: prob-cond-l4-6
+        type: video
+        title: "Stat 110 Lectures 4-6: conditioning, LOTP, Monty Hall, Simpson's paradox"
+        ref: "Harvard Stat 110, Lectures 4-6"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 150
+      - id: prob-cond-bh2
+        type: book
+        title: "Read Blitzstein & Hwang ch. 2 and do 8 exercises"
+        ref: "Blitzstein & Hwang ch. 2"
+        url: "http://probabilitybook.net"
+        est_minutes: 180
+      - id: prob-cond-gb43
+        type: book
+        title: "Green Book 4.3: conditional probability and Bayes' formula"
+        ref: "Green Book section 4.3"
+        est_minutes: 120
+      - id: prob-cond-f50-a
+        type: book
+        title: "Fifty Challenging Problems in Probability: problems 1-10"
+        ref: "Mosteller, problems 1-10"
+        est_minutes: 120
+  - id: prob-random-variables
+    name: "Random variables & distributions"
+    order: 3
+    prereqs: [prob-conditional]
+    est_hours: 6
+    resources:
+      - id: prob-rv-l7-8
+        type: video
+        title: "Stat 110 Lectures 7-8: gambler's ruin, random variables and their distributions"
+        ref: "Harvard Stat 110, Lectures 7-8"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 100
+      - id: prob-rv-bh3
+        type: book
+        title: "Read Blitzstein & Hwang ch. 3 and do 6 exercises"
+        ref: "Blitzstein & Hwang ch. 3"
+        url: "http://probabilitybook.net"
+        est_minutes: 150
+  - id: prob-expectation
+    name: "Expectation, indicators & linearity"
+    order: 4
+    prereqs: [prob-random-variables]
+    est_hours: 8
+    resources:
+      - id: prob-exp-l9-10
+        type: video
+        title: "Stat 110 Lectures 9-10: expectation, indicator r.v.s, linearity"
+        ref: "Harvard Stat 110, Lectures 9-10"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 100
+      - id: prob-exp-bh4
+        type: book
+        title: "Read Blitzstein & Hwang ch. 4 and do 8 exercises"
+        ref: "Blitzstein & Hwang ch. 4"
+        url: "http://probabilitybook.net"
+        est_minutes: 180
+      - id: prob-exp-gb45
+        type: book
+        title: "Green Book 4.5: expected value, variance and covariance"
+        ref: "Green Book section 4.5"
+        est_minutes: 120
+      - id: prob-exp-f50-b
+        type: book
+        title: "Fifty Challenging Problems in Probability: problems 11-25"
+        ref: "Mosteller, problems 11-25"
+        est_minutes: 150
+  - id: prob-continuous
+    name: "Continuous distributions"
+    order: 5
+    prereqs: [prob-expectation]
+    est_hours: 8
+    resources:
+      - id: prob-cont-l11-14
+        type: video
+        title: "Stat 110 Lectures 11-14: Poisson, uniform, normal, LOTUS"
+        ref: "Harvard Stat 110, Lectures 11-14"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 200
+      - id: prob-cont-l16-18
+        type: video
+        title: "Stat 110 Lectures 16-18: exponential distribution and MGFs"
+        ref: "Harvard Stat 110, Lectures 16-18"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 150
+      - id: prob-cont-bh5-6
+        type: book
+        title: "Read Blitzstein & Hwang ch. 5-6 and do 8 exercises"
+        ref: "Blitzstein & Hwang ch. 5-6"
+        url: "http://probabilitybook.net"
+        est_minutes: 240
+      - id: prob-cont-gb44
+        type: book
+        title: "Green Book 4.4: discrete and continuous distributions"
+        ref: "Green Book section 4.4"
+        est_minutes: 120
+  - id: prob-joint
+    name: "Joint distributions & covariance"
+    order: 6
+    prereqs: [prob-continuous]
+    est_hours: 8
+    resources:
+      - id: prob-joint-l19-22
+        type: video
+        title: "Stat 110 Lectures 19-22: joint distributions, covariance, transformations"
+        ref: "Harvard Stat 110, Lectures 19-22"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 200
+      - id: prob-joint-bh7-8
+        type: book
+        title: "Read Blitzstein & Hwang ch. 7-8 and do 8 exercises"
+        ref: "Blitzstein & Hwang ch. 7-8"
+        url: "http://probabilitybook.net"
+        est_minutes: 240
+  - id: prob-conditional-expectation
+    name: "Conditional expectation & order statistics"
+    order: 7
+    prereqs: [prob-joint]
+    est_hours: 8
+    resources:
+      - id: prob-ce-l25-27
+        type: video
+        title: "Stat 110 Lectures 25-27: order statistics and conditional expectation"
+        ref: "Harvard Stat 110, Lectures 25-27"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 150
+      - id: prob-ce-bh9
+        type: book
+        title: "Read Blitzstein & Hwang ch. 9 and do 6 exercises"
+        ref: "Blitzstein & Hwang ch. 9"
+        url: "http://probabilitybook.net"
+        est_minutes: 180
+      - id: prob-ce-gb46
+        type: book
+        title: "Green Book 4.6: order statistics"
+        ref: "Green Book section 4.6"
+        est_minutes: 90
+  - id: prob-limit-theorems
+    name: "Inequalities, LLN & CLT"
+    order: 8
+    prereqs: [prob-conditional-expectation]
+    est_hours: 5
+    resources:
+      - id: prob-lim-l28-29
+        type: video
+        title: "Stat 110 Lectures 28-29: inequalities, LLN and CLT"
+        ref: "Harvard Stat 110, Lectures 28-29"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 100
+      - id: prob-lim-bh10
+        type: book
+        title: "Read Blitzstein & Hwang ch. 10 and do 6 exercises"
+        ref: "Blitzstein & Hwang ch. 10"
+        url: "http://probabilitybook.net"
+        est_minutes: 150
+  - id: prob-markov-chains
+    name: "Markov chains"
+    order: 9
+    prereqs: [prob-conditional-expectation]
+    est_hours: 7
+    resources:
+      - id: prob-mc-l31-33
+        type: video
+        title: "Stat 110 Lectures 31-33: Markov chains"
+        ref: "Harvard Stat 110, Lectures 31-33"
+        url: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        est_minutes: 150
+      - id: prob-mc-bh11
+        type: book
+        title: "Read Blitzstein & Hwang ch. 11 and do 6 exercises"
+        ref: "Blitzstein & Hwang ch. 11"
+        url: "http://probabilitybook.net"
+        est_minutes: 150
+      - id: prob-mc-gb51
+        type: book
+        title: "Green Book 5.1: Markov chains"
+        ref: "Green Book section 5.1"
+        est_minutes: 120
+  - id: prob-martingales
+    name: "Martingales & random walks"
+    order: 10
+    prereqs: [prob-markov-chains]
+    est_hours: 6
+    resources:
+      - id: prob-mart-gb52
+        type: book
+        title: "Green Book 5.2: martingales and random walks"
+        ref: "Green Book section 5.2"
+        est_minutes: 150
+      - id: prob-mart-f50-c
+        type: book
+        title: "Fifty Challenging Problems in Probability: problems 26-40"
+        ref: "Mosteller, problems 26-40"
+        est_minutes: 150

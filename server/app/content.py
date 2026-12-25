@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -186,3 +186,8 @@ def validate_content(content: Content) -> list[str]:
     if cycle := _find_cycle(content.topics):
         errors.append("prereq cycle: " + " -> ".join(cycle))
     return errors
+
+
+@lru_cache
+def get_content() -> Content:
+    return load_content(CONTENT_DIR)

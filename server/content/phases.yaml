@@ -1,0 +1,5 @@
+# Percent of weekly hours per track. Each phase must sum to 100.
+phase_mix:
+  phase1: {coding: 75, probability: 15, brainteasers: 10}
+  contest_final: {coding: 90, probability: 10}
+  phase2: {coding: 25, probability: 35, stats_linalg_ml: 25, brainteasers: 10, mental_math: 5}

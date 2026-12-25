@@ -1,0 +1,22 @@
+# Mental math. Repeat drills: scheduled every week the track is active, never marked permanently done.
+track: mental_math
+topics:
+  - id: mm-drills
+    name: "Speed arithmetic & estimation"
+    order: 1
+    prereqs: []
+    est_hours: 1
+    resources:
+      - id: mm-zetamac
+        type: practice
+        title: "Zetamac: 3 rounds of 120 s, log your best score"
+        ref: "arithmetic.zetamac.com (default settings)"
+        url: "https://arithmetic.zetamac.com"
+        est_minutes: 15
+        repeat: true
+      - id: mm-fermi
+        type: practice
+        title: "Estimate 3 quantities (Fermi problems), then check against real data"
+        ref: "self-practice"
+        est_minutes: 15
+        repeat: true
