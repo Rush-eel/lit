@@ -4,7 +4,10 @@ import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 
 const [base = 'http://localhost:5173', out = 'docs/screenshots', only] = process.argv.slice(2)
-const pages = { today: '/', week: '/week', calendar: '/calendar', progress: '/progress', roadmap: '/roadmap', settings: '/settings' }
+const lastMonday = new Date()
+lastMonday.setDate(lastMonday.getDate() - ((lastMonday.getDay() + 6) % 7) - 7)
+const recap = `/recap/${lastMonday.toLocaleDateString('en-CA')}`
+const pages = { today: '/', week: '/week', calendar: '/calendar', progress: '/progress', journey: '/progress?tab=journey', recap, roadmap: '/roadmap', settings: '/settings' }
 const views = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },

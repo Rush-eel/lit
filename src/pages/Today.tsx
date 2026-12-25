@@ -1,7 +1,7 @@
-import { Check, ChevronDown, ExternalLink, Pencil, SkipForward, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ExternalLink, Pencil, SkipForward, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useDeleteTask, useNext, usePlan, useSettings, useToday, useUpdateTask } from '../api/hooks'
+import { useDeleteTask, useNext, usePlan, useRecap, useSettings, useShortDay, useToday, useUndoShortDay, useUpdateTask } from '../api/hooks'
 import type { Task, Today as TodayData } from '../api/types'
 import { AddTask } from '../components/AddTask'
 import { DuneScene } from '../components/Dunes'
@@ -9,6 +9,7 @@ import { SyncStatus } from '../components/SyncStatus'
 import { TaskEditor, TaskRow } from '../components/TaskRow'
 import { Button, ErrorNote, IconButton, Loading, SectionTitle, TrackDot } from '../components/ui'
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
+import { plural, recapWeek } from '../lib/journey'
 import { byOrder, groupByDate, totals } from '../lib/tasks'
 import { trackColor, trackName } from '../lib/tracks'
 
@@ -18,6 +19,8 @@ export function Today() {
   const connected = !!settings.data?.leetcode_username
   const today = useToday(connected)
   const plan = usePlan(connected && today.data ? weekStart(today.data.date) : undefined)
+  const short = useShortDay()
+  const undoShort = useUndoShortDay()
   if (settings.isError || today.isError)
     return (
       <div className="p-4 md:p-6">
@@ -29,6 +32,10 @@ export function Today() {
   const tasks = [...d.tasks].sort(byOrder)
   const todo = tasks.filter((t) => t.status === 'todo')
   const [now, ...later] = todo
+  // Only planned work moves; tasks you added yourself stay on the day you chose.
+  const canShorten = todo.some((t) => t.plan_id !== null && t.kind !== 'custom')
+  // Once the short task is finished there is nothing to take back.
+  const undo = short.data && todo.some((t) => t.id === short.data.task_id) ? short.data : undefined
   const rest = [...later, ...tasks.filter((t) => t.status !== 'todo')]
   const day = totals(tasks)
   const week = totals(plan.data?.tasks ?? [])
@@ -59,6 +66,12 @@ export function Today() {
               </p>
             )}
           </div>
+          <Link
+            to="/progress?tab=journey"
+            className="absolute right-2 bottom-1 inline-flex min-h-10 items-center px-2 text-sm text-on-dune hover:underline md:right-6"
+          >
+            Your journey
+          </Link>
         </DuneScene>
       </div>
       {d.last_sync?.status === 'error' && connected && (
@@ -67,9 +80,35 @@ export function Today() {
           <span className="text-muted">You’re seeing the last saved data. {d.last_sync.error}</span>
         </p>
       )}
+      {undo && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 border-b border-line bg-now px-4 py-1 text-sm md:px-8">
+          {plural(undo.moved.length, 'task')} moved to {undo.moved.length === 1 ? 'a later day' : 'later days'}. Five minutes still counts.
+          <Button variant="ghost" className="-mx-3 text-ink underline sm:mx-0" disabled={undoShort.isPending} onClick={() => undoShort.mutate(undo, { onSuccess: () => short.reset() })}>
+            Undo
+          </Button>
+          {undoShort.isError && <span className="text-danger">{undoShort.error.message}</span>}
+        </p>
+      )}
       <div className={`ruled ${rest.length > 0 ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
         <section className="flex flex-col justify-center px-4 py-6 md:px-8 md:py-8">
-          {!connected && !now ? <Setup /> : now ? <UpNext key={now.id} task={now} /> : <AllDone any={day.done > 0} />}
+          {!connected && !now ? <Setup /> : now ? (
+            <>
+              <UpNext key={now.id} task={now} />
+              {canShorten && (
+                <p className="mt-3 text-sm text-muted">
+                  <button
+                    type="button"
+                    disabled={short.isPending}
+                    onClick={() => short.mutate()}
+                    className="min-h-10 text-left underline underline-offset-2 hover:text-ink disabled:opacity-50"
+                  >
+                    {short.isPending ? 'Making room…' : 'Short on time? Do five minutes instead'}
+                  </button>
+                  {short.isError && <span role="alert" className="block text-danger">{short.error.message}</span>}
+                </p>
+              )}
+            </>
+          ) : <AllDone any={day.done > 0} />}
         </section>
         {rest.length > 0 && (
           <section>
@@ -85,6 +124,7 @@ export function Today() {
         )}
       </div>
       <div className="border-t border-line bg-surface">
+        <RecapRow today={d.date} />
         {ahead.length > 0 && (
           <Fold title="Rest of the week" aside={`${formatMinutes(totals(ahead).planned)} planned`}>
             <Ahead tasks={ahead} />
@@ -167,6 +207,21 @@ function UpNext({ task }: { task: Task }) {
         </IconButton>
       </div>
     </>
+  )
+}
+
+/** On Sunday and Monday, a way into the week's recap. A quiet week isn't pointed out. */
+function RecapRow({ today }: { today: string }) {
+  const recap = useRecap(recapWeek(today)).data
+  if (!recap || (!recap.tasks_done && !recap.problems.length)) return null
+  return (
+    <Link
+      to={`/recap/${recap.week_start}`}
+      className="flex min-h-12 items-center gap-2 border-b border-line bg-now px-4 text-sm font-medium hover:bg-band md:px-8"
+    >
+      {recap.over ? 'See how last week went' : 'See how your week went'}
+      <ArrowRight aria-hidden className="ml-auto size-4" />
+    </Link>
   )
 }
 

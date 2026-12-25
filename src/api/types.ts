@@ -115,6 +115,49 @@ export interface Roadmap {
   tracks: { id: TrackId; name: string; color: string; topics: RoadmapTopic[] }[]
 }
 
+export interface TopicRef {
+  id: string
+  name: string
+  track: TrackId
+}
+
+/** One stretch of the journey. `done` and `planned` are minutes. */
+export interface JourneyWeek {
+  week_start: string
+  done: number
+  planned: number
+  tasks_done: number
+  problems: number
+  topics: TopicRef[]
+}
+
+/** Every week from the first plan to the current one. */
+export interface Journey {
+  weeks: JourneyWeek[]
+  contest_date: string | null
+}
+
+export interface Recap {
+  week_start: string
+  over: boolean
+  tasks_done: number
+  tasks_planned: number
+  done: number
+  planned: number
+  active_days: number
+  problems: { slug: string; title: string; difficulty: Difficulty | null; url: string }[]
+  /** The coding topic that gained the most problems. */
+  grew: (TopicRef & { gain: number; solved: number; target: number }) | null
+  finished: TopicRef[]
+  next: { week_start: string; ready: boolean; minutes: number; focus: TopicRef[] }
+}
+
+/** What a five-minute day changed; send it back to undo. */
+export interface ShortDay {
+  task_id: number
+  moved: { id: number; date: string; sort_order: number }[]
+}
+
 export type TaskPatch = Partial<Pick_<Task, 'status' | 'date' | 'title' | 'sort_order' | 'est_minutes'>>
 export interface NewTask {
   title: string

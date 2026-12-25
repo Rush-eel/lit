@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useProgress, useRoadmap, useToday } from '../api/hooks'
 import type { Progress as ProgressData, Roadmap, TrackId } from '../api/types'
+import { JourneyMap } from '../components/JourneyMap'
 import { SolvedLine, Syllabus, TopicBars, TopicDunes, WeeklyMinutes, YearHeatmap } from '../components/ProgressCharts'
 import { ErrorNote, Loading, PageHeader, SectionTitle, selectClass, Tabs, TrackDot } from '../components/ui'
 import { defaultSeriesTopic, sortTopicBars, topicSeries } from '../lib/progress'
@@ -10,6 +11,7 @@ import { TRACKS } from '../lib/tracks'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'journey', label: 'Journey' },
   { id: 'topics', label: 'Coding topics' },
   { id: 'quant', label: 'Quant tracks' },
   { id: 'activity', label: 'Activity' },
@@ -54,6 +56,7 @@ export function Progress() {
       <Tabs name="progress" label="Progress views" items={[...TABS]} value={tab} onChange={pick} />
       <div role="tabpanel" id="progress-panel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-1 flex-col">
         {tab === 'overview' && <Overview data={p} date={date} roadmap={roadmap.data} />}
+        {tab === 'journey' && <JourneyMap today={date} />}
         {tab === 'topics' && <CodingTopics data={p} />}
         {tab === 'quant' &&
           (roadmap.isError ? (

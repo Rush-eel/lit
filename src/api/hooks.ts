@@ -2,7 +2,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClie
 import { weekStart } from '../lib/dates'
 import { api, ApiError } from './client'
 import type {
-  NewTask, Pick, Plan, Progress, Roadmap, Settings, SyncRun, Task, TaskPatch, Today, TopicStatus,
+  Journey, NewTask, Pick, Plan, Progress, Recap, Roadmap, Settings, ShortDay, SyncRun, Task, TaskPatch, Today, TopicStatus,
 } from './types'
 
 /** Every query whose data carries a `tasks` array (or is one), so task edits can patch them all. */
@@ -58,6 +58,10 @@ export const useNext = (enabled: boolean) =>
 
 export const useProgress = () => useQuery({ queryKey: ['progress'], queryFn: () => api<Progress>('/progress') })
 export const useRoadmap = () => useQuery({ queryKey: ['roadmap'], queryFn: () => api<Roadmap>('/roadmap') })
+
+export const useJourney = () => useQuery({ queryKey: ['journey'], queryFn: () => api<Journey>('/journey') })
+export const useRecap = (monday: string | undefined) =>
+  useQuery({ queryKey: ['recap', monday], enabled: !!monday, queryFn: () => api<Recap>(`/recap/${monday}`) })
 
 /** Refetch everything but the login state. */
 const refreshAll = (qc: QueryClient) => qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
@@ -116,6 +120,8 @@ function useAction<V = void, R = unknown>(send: (v: V) => Promise<R>) {
 
 export const useCreateTask = () => useAction((t: NewTask) => api<Task>('/tasks', 'POST', t))
 export const useRegenerate = () => useAction((monday: string) => api<Plan>(`/plans/${monday}/regenerate`, 'POST'))
+export const useShortDay = () => useAction(() => api<ShortDay>('/today/short', 'POST'))
+export const useUndoShortDay = () => useAction((day: ShortDay) => api<void>('/today/short/undo', 'POST', day))
 /** Resolves even when LeetCode failed: check `status` and `error` on the result. */
 export const useSync = () => useAction(() => api<SyncRun>('/sync', 'POST'))
 export const useSaveSettings = () => useAction((s: Settings) => api<Settings>('/settings', 'PUT', s))

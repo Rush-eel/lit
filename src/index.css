@@ -25,7 +25,9 @@
   --dune-2: #e2b873;
   --dune-3: #dfa95f;
   --dune-4: #c98a48;
-  --dune-5: #b06a3c;
+  --dune-5: #9f5c31; /* dark enough for --on-dune text */
+  --water: #4f8f9c;
+  --on-dune: #fdf3dc;
   --figure: #3d0a1e;
   --sand: #b8505a;
   --sand-shade: #7c2138;
@@ -56,6 +58,7 @@
     --dune-3: #44263a;
     --dune-4: #351c2e;
     --dune-5: #26131f;
+    --water: #5fa3b5;
     --figure: #f0cf96;
     --sand: #d88a5a;
     --sand-shade: #a85a40;
@@ -77,6 +80,7 @@
   --color-muted: var(--muted);
   --color-danger: var(--danger);
   --color-good: var(--good);
+  --color-on-dune: var(--on-dune);
 }
 
 @layer base {

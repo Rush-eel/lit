@@ -13,14 +13,16 @@ export const makeTask = (o: Partial<Task>): Task => ({
 
 /**
  * A tiny in-memory backend behind `fetch`: today is Thu 2026-12-24 and the user is connected.
+ * `extra` answers more routes, keyed like "GET /api/journey".
  * PATCH /api/tasks/:id edits the stored task, so refetches see the change.
  */
-export function fakeApi(tasks: Task[]) {
+export function fakeApi(tasks: Task[], extra: Record<string, unknown> = {}) {
   const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://x')
     const path = url.pathname
     const method = init?.method ?? 'GET'
+    if (`${method} ${path}` in extra) return json(extra[`${method} ${path}`])
     if (path === '/api/settings')
       return json({ leetcode_username: 'me', contest_date: null, phase2_start_date: null, weekly_hours: 7, study_days: [1, 2, 3, 4, 5, 6, 7], timezone: 'UTC' })
     if (path === '/api/today')

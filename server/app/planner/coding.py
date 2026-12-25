@@ -7,6 +7,7 @@ PRACTICE_MINUTES = 90
 MIN_PROBLEM_MINUTES = 60  # a short week skips the timed set unless this much is left for problems
 PRACTICE_TITLE = "Timed set: 3 problems in 90 min (LeetCode virtual contest)"
 REVIEW_AGE_DAYS = 21
+REVIEW_PREFIX = "Review: "
 PRACTICE_PHASES = ("phase1", "contest_final")
 _NEIGHBORS = {"Easy": ("Medium",), "Medium": ("Easy", "Hard"), "Hard": ("Medium",)}
 
@@ -100,7 +101,7 @@ def review_drafts(snap: Snapshot, ranked: list[ScoredTopic], budget: float,
             continue
         old.append((topic_index(p), s.last_solved_at, p))
     old.sort(key=lambda x: (x[0], x[1], x[2].slug))
-    return [_problem_draft(p, "Review: ") for _, _, p in old[:count]]
+    return [_problem_draft(p, REVIEW_PREFIX) for _, _, p in old[:count]]
 
 
 def coding_drafts(snap: Snapshot, budget: float, excluded: set[str], phase: str,

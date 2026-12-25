@@ -5,6 +5,7 @@ import { ErrorNote, Loading } from './components/ui'
 import { Calendar } from './pages/Calendar'
 import { Login } from './pages/Login'
 import { Progress } from './pages/Progress'
+import { Recap } from './pages/Recap'
 import { Roadmap } from './pages/Roadmap'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
@@ -28,6 +29,7 @@ export function App() {
           <Route path="week/:monday?" element={<Week />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="progress" element={<Progress />} />
+          <Route path="recap/:monday" element={<Recap />} />
           <Route path="roadmap" element={<Roadmap />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

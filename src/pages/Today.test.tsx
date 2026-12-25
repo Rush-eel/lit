@@ -46,3 +46,36 @@ it('fetches other problems only when asked', async () => {
   await userEvent.click(screen.getByText('Do a different problem'))
   await waitFor(() => expect(asked()).toBe(true))
 })
+
+it('swaps the day for five minutes and can undo it', async () => {
+  const day = { task_id: 922, moved: [{ id: 921, date: '2026-12-24', sort_order: 0 }] }
+  const api = fakeApi([makeTask({ id: 921, title: 'Long reading', kind: 'reading' }), makeTask({ id: 922, title: 'Recall', plan_id: null })], {
+    'POST /api/today/short': day,
+    'POST /api/today/short/undo': {},
+  })
+  renderAt('/', '/', <Today />)
+  await userEvent.click(await screen.findByRole('button', { name: /Short on time/ }))
+  expect(await screen.findByText(/1 task moved/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(screen.queryByText(/1 task moved/)).not.toBeInTheDocument())
+  const undo = api.fetchMock.mock.calls.find(([u]) => String(u) === '/api/today/short/undo')
+  expect(JSON.parse(String(undo?.[1]?.body))).toEqual(day)
+})
+
+it('stops offering undo once the short task is done', async () => {
+  fakeApi([makeTask({ id: 931, title: 'Recall', plan_id: null, sort_order: -1 }), makeTask({ id: 932, title: 'Reading', kind: 'reading' })], {
+    'POST /api/today/short': { task_id: 931, moved: [{ id: 932, date: '2026-12-24', sort_order: 0 }] },
+  })
+  renderAt('/', '/', <Today />)
+  await userEvent.click(await screen.findByRole('button', { name: /Short on time/ }))
+  await screen.findByText(/1 task moved/)
+  await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+  await waitFor(() => expect(screen.queryByText(/1 task moved/)).not.toBeInTheDocument())
+})
+
+it('does not offer the short day for tasks you added yourself', async () => {
+  fakeApi([makeTask({ title: 'Mine', plan_id: null, kind: 'reading' }), makeTask({ title: 'Also mine', kind: 'custom' })])
+  renderAt('/', '/', <Today />)
+  await screen.findByRole('heading', { name: 'Mine' })
+  expect(screen.queryByRole('button', { name: /Short on time/ })).not.toBeInTheDocument()
+})

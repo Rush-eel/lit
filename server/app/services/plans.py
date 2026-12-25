@@ -67,7 +67,8 @@ def _carry_over(session: Session, plan: Plan, today: date) -> None:
         return
     here = {t.ref for t in week_tasks(session, plan.week_start) if t.ref}
     todo = session.exec(
-        select(Task).where(Task.plan_id == prev.id, Task.status == "todo")
+        select(Task).where(Task.plan_id == prev.id, Task.status == "todo",
+                           Task.date < plan.week_start)  # one already moved here stays put
         .order_by(Task.date.desc(), Task.id.desc())
     ).all()
     moved = 0
