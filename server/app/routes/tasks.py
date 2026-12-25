@@ -12,7 +12,10 @@ from ..content import TRACK_IDS, Content, session_refs, split_ref
 from ..db import get_session
 from ..deps import get_content_dep, get_now
 from ..models import ResourceDone, Task
+from ..services.journal import place_review
 from ..services.views import task_view
+from ..store import get_settings
+from ..timeutil import local_date
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_auth)])
 
@@ -104,8 +107,15 @@ def create_task(body: TaskCreate, session: Session = Depends(get_session),
 def update_task(task_id: int, body: TaskPatch, session: Session = Depends(get_session),
                 content=Depends(get_content_dep), now=Depends(get_now)) -> dict:
     task = _get(session, task_id)
+    was = task.status
     if body.status is not None and body.status != task.status:
         _set_status(session, content, task, body.status, now)
+        if task.kind == "lc_problem" and task.ref and "done" in (body.status, was):
+            # Finishing a review moves the next one along, with or without a journal entry.
+            session.add(task)
+            session.flush()
+            place_review(session, task.ref, local_date(now, get_settings(session).timezone), now,
+                         keep=task.id)
     for field in ("date", "title", "sort_order", "est_minutes"):
         value = getattr(body, field)
         if value is not None:

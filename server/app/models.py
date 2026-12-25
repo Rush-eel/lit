@@ -100,3 +100,17 @@ class SyncRun(SQLModel, table=True):
     status: str = "running"  # running | ok | error
     error: str | None = Field(default=None, sa_column=Column(Text))
     stats: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
+
+
+class Attempt(SQLModel, table=True):
+    """One journal entry: a sitting with a problem, how it went and what to remember."""
+    id: int | None = Field(default=None, primary_key=True)
+    slug: str = Field(index=True)
+    date: dt.date
+    outcome: str  # solved | hint | stuck
+    tries: int = 1  # submissions it took that day
+    minutes: int | None = None
+    struggle: str = Field(default="", sa_column=Column(Text, nullable=False))
+    improve: str = Field(default="", sa_column=Column(Text, nullable=False))
+    idea: str = Field(default="", sa_column=Column(Text, nullable=False))
+    created_at: NaiveDatetime = Field(default_factory=utcnow)

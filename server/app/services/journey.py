@@ -5,13 +5,22 @@ from datetime import date, datetime, timedelta
 from sqlmodel import Session, select
 
 from ..content import Content, Topic
-from ..models import ActivityDay, Plan, Problem, ResourceDone, Solve, Task, TopicProgress, TopicStat
-from ..planner.coding import REVIEW_PREFIX
+from ..models import (
+    ActivityDay,
+    Attempt,
+    Plan,
+    Problem,
+    ResourceDone,
+    Solve,
+    Task,
+    TopicProgress,
+    TopicStat,
+)
+from ..planner.coding import RECALL_PREFIX, REVIEW_PREFIX
 from ..planner.focus import solved_in_topic, topic_done
 from ..planner.types import Snapshot
 from ..store import get_settings
 from ..timeutil import local_date, week_start_of
-from .short_day import RECALL_PREFIX
 from .snapshot import build_snapshot
 
 WEEK = timedelta(days=7)
@@ -36,9 +45,14 @@ def _first_solves(session: Session, tz: str) -> dict[str, date]:
     solves = list(session.exec(select(Solve)))
     first = {s.slug: local_date(s.first_solved_at, tz) for s in solves if s.source == "sync"}
     imported = {s.slug for s in solves} - first.keys()
+    # A task finished by writing "got stuck" isn't a solve.
+    outcomes: dict[str, set[str]] = defaultdict(set)
+    for slug, outcome in session.exec(select(Attempt.slug, Attempt.outcome)):
+        outcomes[slug].add(outcome)
+    stuck = {slug for slug, seen in outcomes.items() if seen == {"stuck"}}
     for t in session.exec(select(Task).where(Task.kind == "lc_problem", Task.status == "done",
                                              Task.completed_at.is_not(None))):
-        if t.ref and t.ref not in imported and not t.title.startswith(NOT_NEW):
+        if t.ref and t.ref not in imported and t.ref not in stuck and not t.title.startswith(NOT_NEW):
             day = local_date(t.completed_at, tz)
             first[t.ref] = min(first.get(t.ref, day), day)
     return first

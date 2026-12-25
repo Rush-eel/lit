@@ -10,6 +10,7 @@ from ..planner import ExistingTask, WeeklyPlan, generate_plan, phase_for
 from ..planner.schedule import study_dates
 from ..store import get_settings
 from ..timeutil import local_date, week_start_of
+from .journal import catch_up
 from .snapshot import build_snapshot, planner_settings
 from .views import task_view
 
@@ -137,6 +138,7 @@ def get_or_create_plan(session: Session, content: Content, week_start: date, tod
         made_on = local_date(plan.generated_at, get_settings(session).timezone)
         if made_on < week_start <= today:  # planned ahead, and its week has now begun
             _carry_over(session, plan, today)
+            catch_up(session, today, now)
             plan.generated_at = now
             session.add(plan)
             session.commit()

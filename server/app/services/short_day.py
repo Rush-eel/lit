@@ -5,13 +5,13 @@ from sqlmodel import Session, select
 
 from ..content import Content
 from ..models import Plan, Problem, Solve, Task
+from ..planner.coding import RECALL_PREFIX
 from ..planner.schedule import study_dates
 from ..store import get_settings
 from ..timeutil import week_start_of
 from .plans import get_or_create_plan
 
 MINUTES = 5
-RECALL_PREFIX = "Recall how you solved "
 FALLBACK = "Read one LeetCode editorial and say the idea out loud"
 
 

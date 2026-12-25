@@ -40,9 +40,10 @@ def schedule(drafts: list[Draft], dates: list[date], daily_capacity: float,
             cap[dates[-1]] -= d.est_minutes
             out.append(_task(dates[-1], d))
     for d in _interleave([d for d in drafts if d.ref != PRACTICE_REF]):
-        day = next((x for x in dates if cap[x] >= d.est_minutes), None)
+        open_days = [x for x in dates if d.not_before is None or x >= d.not_before] or dates[-1:]
+        day = next((x for x in open_days if cap[x] >= d.est_minutes), None)
         if day is None:
-            day = max(dates, key=lambda x: (cap[x], -dates.index(x)))
+            day = max(open_days, key=lambda x: (cap[x], -dates.index(x)))
         cap[day] -= d.est_minutes
         out.append(_task(day, d))
     return sorted(out, key=lambda t: t.date)  # stable: keeps interleaved order within a day

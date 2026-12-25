@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from ..content import TRACK_IDS
 from .coding import PRACTICE_REF, candidate_queues, coding_drafts, difficulty_mix, effective_mix
@@ -45,7 +45,8 @@ def generate_plan(snap: Snapshot, week_start: date,
     drafts = []
     if "coding" in remaining:
         focus, coding = coding_drafts(snap, remaining["coding"], excluded, phase,
-                                      include_practice=PRACTICE_REF not in in_week)
+                                      include_practice=PRACTICE_REF not in in_week,
+                                      week_end=week_start + timedelta(days=6))
         plan.focus += focus
         drafts += coding
     for track in TRACK_IDS:

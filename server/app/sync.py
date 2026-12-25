@@ -7,6 +7,8 @@ from sqlmodel import Session, select
 
 from .leetcode import CatalogProblem, LeetCodeError, Profile
 from .models import ActivityDay, Problem, Solve, SyncRun, Task, TopicStat
+from .planner.coding import REVIEW_PREFIX
+from .services.journal import place_review
 from .store import get_settings
 from .timeutil import local_date
 
@@ -54,7 +56,7 @@ def _upsert_solve(session: Session, slug: str, ts: datetime, source: str) -> boo
     return False
 
 
-def _apply_profile(session: Session, profile: Profile, today: date) -> tuple[int, int]:
+def _apply_profile(session: Session, profile: Profile, today: date, tz: str, now: datetime) -> tuple[int, int]:
     latest: dict[str, datetime] = {}
     added = 0
     for ac in profile.recent:
@@ -82,10 +84,17 @@ def _apply_profile(session: Session, profile: Profile, today: date) -> tuple[int
         ).all()
         for task in tasks:
             ts = latest[task.ref]
+            # A review set for later because of this very solve isn't done by solving again that day.
+            if (task.title.startswith(REVIEW_PREFIX) and task.date > today
+                    and local_date(ts, tz) <= local_date(task.created_at, tz)):
+                continue
             if ts >= task.created_at:
                 task.status, task.completed_at = "done", ts
                 session.add(task)
                 completed += 1
+        session.flush()
+        for slug in {t.ref for t in tasks if t.status == "done"}:
+            place_review(session, slug, today, now)
     return added, completed
 
 
@@ -116,7 +125,7 @@ def run_sync(session: Session, client, now: datetime) -> SyncRun:
             raise LeetCodeError("LeetCode username is not set (Settings)")
         profile = client.get_profile(settings.leetcode_username)
         solves_added, completed = _apply_profile(
-            session, profile, local_date(now, settings.timezone))
+            session, profile, local_date(now, settings.timezone), settings.timezone, now)
         refreshed = catalog_is_stale(session, now)
         if refreshed:
             refresh_catalog(session, client, now)

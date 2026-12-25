@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from ..content import Topic
 from .focus import ScoredTopic, rank_coding_topics
 from .types import DIFFICULTIES, EST_MINUTES, Draft, FocusTopic, ProblemInfo, Snapshot
@@ -8,6 +10,9 @@ MIN_PROBLEM_MINUTES = 60  # a short week skips the timed set unless this much is
 PRACTICE_TITLE = "Timed set: 3 problems in 90 min (LeetCode virtual contest)"
 REVIEW_AGE_DAYS = 21
 REVIEW_PREFIX = "Review: "
+RECALL_PREFIX = "Recall how you solved "  # the five-minute day
+REVIEW_MINUTES = {"Easy": 15, "Medium": 25, "Hard": 40}  # quicker the second time
+REVIEW_SHARE = 0.4  # most of the coding time stays on new problems
 PRACTICE_PHASES = ("phase1", "contest_final")
 _NEIGHBORS = {"Easy": ("Medium",), "Medium": ("Easy", "Hard"), "Hard": ("Medium",)}
 
@@ -44,7 +49,7 @@ def candidate_queues(snap: Snapshot, topic: Topic, excluded: set[str]
     seen: set[str] = set()
     for p in curated + catalog:
         if (p.slug in seen or p.paid_only or p.slug in snap.solves or p.slug in excluded
-                or p.difficulty not in queues):
+                or p.slug in snap.reviews or p.difficulty not in queues):
             continue
         seen.add(p.slug)
         queues[p.difficulty].append(p)
@@ -71,9 +76,30 @@ def pick_problems(queues: dict[str, list[ProblemInfo]], budget: float,
         remaining -= EST_MINUTES[d]
 
 
-def _problem_draft(p: ProblemInfo, prefix: str = "") -> Draft:
-    return Draft(title=f"{prefix}{p.title} ({p.difficulty})", kind="lc_problem", ref=p.slug,
+def _problem_draft(p: ProblemInfo) -> Draft:
+    return Draft(title=f"{p.title} ({p.difficulty})", kind="lc_problem", ref=p.slug,
                  track="coding", est_minutes=EST_MINUTES[p.difficulty])
+
+
+def _review_draft(p: ProblemInfo, due: date | None = None) -> Draft:
+    return Draft(title=f"{REVIEW_PREFIX}{p.title} ({p.difficulty})", kind="lc_problem", ref=p.slug,
+                 track="coding", est_minutes=REVIEW_MINUTES[p.difficulty], not_before=due)
+
+
+def due_drafts(snap: Snapshot, budget: float, excluded: set[str], week_end: date) -> list[Draft]:
+    """Problems from the journal due by the end of the week, longest waiting first."""
+    out: list[Draft] = []
+    left = budget * REVIEW_SHARE
+    for slug, due in sorted(snap.reviews.items(), key=lambda x: (x[1], x[0])):
+        p = snap.problems.get(slug)
+        if p is None or slug in excluded or due > week_end or p.difficulty not in REVIEW_MINUTES:
+            continue
+        draft = _review_draft(p, due)
+        # One always fits if there is time for it at all, however small the share.
+        if draft.est_minutes <= (left if out else budget):
+            out.append(draft)
+            left -= draft.est_minutes
+    return out
 
 
 def practice_draft() -> Draft:
@@ -81,10 +107,11 @@ def practice_draft() -> Draft:
                  est_minutes=PRACTICE_MINUTES)
 
 
-def review_drafts(snap: Snapshot, ranked: list[ScoredTopic], budget: float,
-                  excluded: set[str]) -> list[Draft]:
-    count = 2 if budget >= 300 else 1 if budget >= 60 else 0
-    if not count:
+def old_drafts(snap: Snapshot, ranked: list[ScoredTopic], budget: float,
+               excluded: set[str], already: int) -> list[Draft]:
+    """Fills up with problems solved long ago that aren't in the journal."""
+    count = (2 if budget >= 300 else 1 if budget >= 60 else 0) - already
+    if count <= 0:
         return []
 
     def topic_index(p: ProblemInfo) -> int:
@@ -96,16 +123,17 @@ def review_drafts(snap: Snapshot, ranked: list[ScoredTopic], budget: float,
     old = []
     for s in snap.solves.values():
         p = snap.problems.get(s.slug)
-        if (p is None or p.paid_only or s.slug in excluded
+        if (p is None or p.paid_only or s.slug in excluded or s.slug in snap.reviews
+                or p.difficulty not in REVIEW_MINUTES
                 or (snap.today - s.last_solved_at.date()).days <= REVIEW_AGE_DAYS):
             continue
         old.append((topic_index(p), s.last_solved_at, p))
     old.sort(key=lambda x: (x[0], x[1], x[2].slug))
-    return [_problem_draft(p, REVIEW_PREFIX) for _, _, p in old[:count]]
+    return [_review_draft(p) for _, _, p in old[:count]]
 
 
 def coding_drafts(snap: Snapshot, budget: float, excluded: set[str], phase: str,
-                  include_practice: bool) -> tuple[list[FocusTopic], list[Draft]]:
+                  include_practice: bool, week_end: date | None = None) -> tuple[list[FocusTopic], list[Draft]]:
     drafts: list[Draft] = []
     excluded = set(excluded)
     remaining = budget
@@ -115,7 +143,8 @@ def coding_drafts(snap: Snapshot, budget: float, excluded: set[str], phase: str,
         remaining -= PRACTICE_MINUTES
 
     ranked = rank_coding_topics(snap)
-    reviews = review_drafts(snap, ranked, remaining, excluded)
+    reviews = due_drafts(snap, remaining, excluded, week_end or snap.today + timedelta(days=6))
+    reviews += old_drafts(snap, ranked, remaining, excluded, already=len(reviews))
     drafts += reviews
     remaining -= sum(d.est_minutes for d in reviews)
     excluded |= {d.ref for d in reviews if d.ref}

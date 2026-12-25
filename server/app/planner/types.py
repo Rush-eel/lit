@@ -57,6 +57,8 @@ class Snapshot:
     today: date
     # How often each part of a split resource was finished, by task ref.
     sessions_done: Mapping[str, int] = field(default_factory=dict)
+    # When each problem in the journal is next due for review.
+    reviews: Mapping[str, date] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -102,3 +104,4 @@ class Draft:
     ref: str | None
     track: str
     est_minutes: int
+    not_before: date | None = None

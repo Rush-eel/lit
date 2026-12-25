@@ -8,6 +8,7 @@ from ..content import Content
 from ..models import AppSettings, Problem, ResourceDone, Solve, Task, TopicProgress, TopicStat
 from ..planner import PlannerSettings, ProblemInfo, Snapshot, SolveInfo
 from ..store import get_settings
+from .journal import review_dates
 
 
 def planner_settings(s: AppSettings) -> PlannerSettings:
@@ -29,9 +30,14 @@ def build_snapshot(session: Session, content: Content, today: date) -> Snapshot:
                             tags=tuple(p.tags), paid_only=p.paid_only, ac_rate=p.ac_rate)
         for p in session.exec(select(Problem))
     }
+    # A review ticked off here counts, even if it was never submitted again on LeetCode.
+    ticked = {ref: at for ref, at in session.exec(
+        select(Task.ref, func.max(Task.completed_at)).where(
+            Task.kind == "lc_problem", Task.status == "done", Task.completed_at.is_not(None))
+        .group_by(Task.ref))}
     solves = {
         s.slug: SolveInfo(slug=s.slug, first_solved_at=s.first_solved_at,
-                          last_solved_at=s.last_solved_at)
+                          last_solved_at=max(s.last_solved_at, ticked.get(s.slug, s.last_solved_at)))
         for s in session.exec(select(Solve))
     }
     return Snapshot(
@@ -39,7 +45,7 @@ def build_snapshot(session: Session, content: Content, today: date) -> Snapshot:
         solves=solves, tag_solved=latest_tag_solved(session),
         topic_status={tp.topic_id: tp.status for tp in session.exec(select(TopicProgress))},
         resources_done=frozenset(r.resource_id for r in session.exec(select(ResourceDone))),
-        today=today,
+        today=today, reviews=review_dates(session),
         sessions_done=Counter(session.exec(
             select(Task.ref).where(Task.status == "done", Task.ref.contains("#")))),
     )
