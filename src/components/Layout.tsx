@@ -20,7 +20,7 @@ export function Logo() {
 function SideStatus() {
   const settings = useSettings()
   const connected = !!settings.data?.leetcode_username
-  const today = useToday(connected)
+  const today = useToday(false) // no plan needed here, and reading one would create it
   if (!settings.data || !today.data) return null
   const n = today.data.days_until_contest
   return (

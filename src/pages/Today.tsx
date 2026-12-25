@@ -43,7 +43,16 @@ export function Today() {
               {formatDate(d.date, { weekday: 'long' })},<br />
               {formatDate(d.date, { month: 'long', day: 'numeric' })}
             </h1>
-            <p className="mt-3">{summary(d, todo, connected)}</p>
+            <p className="mt-3">
+              {summary(d, todo, connected)}
+              {d.days_until_contest !== null && d.days_until_contest >= 0 && (
+                <span className="block text-sm md:hidden">
+                  {d.days_until_contest === 0
+                    ? 'The contest is today.'
+                    : `${d.days_until_contest} ${d.days_until_contest === 1 ? 'day' : 'days'} to the contest.`}
+                </span>
+              )}
+            </p>
             {week.planned > 0 && (
               <p className="sr-only">
                 {formatMinutes(week.done)} of {formatMinutes(week.planned)} done this week
@@ -81,6 +90,7 @@ export function Today() {
             <Ahead tasks={ahead} />
           </Fold>
         )}
+        {connected && now && <PickFold />}
         <Fold title="Add a task">
           <div className="px-4 pb-4 md:px-8">
             <AddTask date={d.date} />
@@ -187,9 +197,46 @@ function AllDone({ any }: { any: boolean }) {
   )
 }
 
-function Fold({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+/** Other problems worth doing, fetched only when opened. */
+function PickFold() {
+  const [open, setOpen] = useState(false)
+  const next = useNext(open)
   return (
-    <details className="group border-t border-line first:border-t-0">
+    <Fold title="Do a different problem" onToggle={setOpen}>
+      <div className="px-4 pb-4 md:px-8">
+        {next.isError && <ErrorNote error={next.error} retry={() => next.refetch()} />}
+        {next.isPending && <p className="text-sm text-muted">Finding some…</p>}
+        {next.data?.length === 0 && <p className="text-sm text-muted">No picks yet. Sync LeetCode first.</p>}
+        <ul className="grid gap-x-8 gap-y-2 md:grid-cols-3">
+          {next.data?.map((p) => (
+            <li key={p.slug} className="text-sm">
+              <a href={p.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+                {p.title} <ExternalLink aria-hidden className="inline size-3 text-muted" />
+              </a>
+              <span className="block text-muted">
+                {p.difficulty}, {p.reason.split(':')[0]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Fold>
+  )
+}
+
+function Fold({
+  title,
+  aside,
+  onToggle,
+  children,
+}: {
+  title: string
+  aside?: string
+  onToggle?: (open: boolean) => void
+  children: ReactNode
+}) {
+  return (
+    <details onToggle={(e) => onToggle?.(e.currentTarget.open)} className="group border-t border-line first:border-t-0">
       <summary className="flex min-h-11 list-none items-center gap-2 px-4 text-sm font-medium hover:bg-sunken md:px-8 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden className="size-4 -rotate-90 text-muted transition-transform group-open:rotate-0" />
         {title}

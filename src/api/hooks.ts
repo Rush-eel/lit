@@ -23,12 +23,13 @@ export const useSettings = () =>
 export const useToday = (planReady: boolean) =>
   useQuery({
     queryKey: ['today', planReady],
-    queryFn: async ({ client }) => {
+    queryFn: async ({ client, signal }) => {
       const today = await api<Today>('/today')
       if (!planReady) return today
       const monday = weekStart(today.date)
       const plan = await api<Plan>(`/plans/${monday}`)
-      client.setQueryData(['plan', monday], plan)
+      // A task edit cancels this fetch; its older plan must not overwrite the edited one.
+      if (!signal.aborted) client.setQueryData(['plan', monday], plan)
       return { ...today, tasks: plan.tasks.filter((t) => t.date === today.date) }
     },
   })

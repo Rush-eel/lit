@@ -36,3 +36,13 @@ it('puts the first open task up front and moves on when it is done', async () =>
   expect(await screen.findByRole('heading', { name: 'That’s today done' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Finished' })).toBeInTheDocument()
 })
+
+it('fetches other problems only when asked', async () => {
+  const api = fakeApi([makeTask({ id: 911, title: 'Only one' })])
+  renderAt('/', '/', <Today />)
+  await screen.findByRole('heading', { name: 'Only one' })
+  const asked = () => api.fetchMock.mock.calls.some(([u]) => String(u) === '/api/next')
+  expect(asked()).toBe(false)
+  await userEvent.click(screen.getByText('Do a different problem'))
+  await waitFor(() => expect(asked()).toBe(true))
+})
