@@ -137,7 +137,11 @@ function SyncStatus({ last }: { last: SyncRun | null }) {
     <section>
       <SectionTitle>LeetCode</SectionTitle>
       <p className="mb-2 text-sm text-muted">
-        {last ? `Synced ${timeAgo(last.finished_at ?? last.started_at)}` : 'Not synced yet'}
+        {last?.status === 'running'
+          ? `Sync started ${timeAgo(last.started_at)} and hasn’t finished`
+          : last?.status === 'error'
+            ? `Last tried ${timeAgo(last.started_at)}`
+            : last ? `Synced ${timeAgo(last.finished_at ?? last.started_at)}` : 'Not synced yet'}
       </p>
       <Button onClick={() => sync.mutate()} disabled={sync.isPending}>
         <RefreshCw aria-hidden className={`size-4 ${sync.isPending ? 'animate-spin' : ''}`} />

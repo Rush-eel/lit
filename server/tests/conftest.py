@@ -7,7 +7,8 @@ from app.config import get_config
 
 
 @pytest.fixture(autouse=True)
-def test_env(monkeypatch):
+def test_env(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.config.SERVER_DIR", tmp_path)  # ignore the developer's server/.env
     monkeypatch.setenv("APP_PASSWORD", "test-pass")
     monkeypatch.setenv("SESSION_SECRET", "test-secret")
     monkeypatch.setenv("CRON_SECRET", "cron-secret")

@@ -136,3 +136,31 @@ def test_import_solves(session):
     assert unknown == ["made-up-problem"]
     assert session.get(Solve, "coin-change").source == "manual"
     assert session.get(Problem, "coin-change") is not None
+
+
+def test_repeat_sync_does_not_query_per_row(session, engine):
+    from sqlalchemy import event
+
+    class Big(FakeClient):
+        def get_catalog(self):
+            return [cp(f"p-{i}") for i in range(500)] + [cp("two-sum"), cp("coin-change")]
+
+    session.add(AppSettings(id=1, leetcode_username="me"))
+    session.commit()
+    run_sync(session, Big(), NOW)
+    statements = []
+    event.listen(engine, "before_cursor_execute", lambda *a: statements.append(a[2]))
+    run = run_sync(session, Big(), NOW + timedelta(days=8))
+    assert run.status == "ok" and run.stats["catalog_refreshed"]
+    assert len(statements) < 40
+
+
+def test_unexpected_error_is_recorded(session):
+    class Broken(FakeClient):
+        def get_profile(self, username):
+            raise RuntimeError("surprise")
+
+    session.add(AppSettings(id=1, leetcode_username="me"))
+    session.commit()
+    run = run_sync(session, Broken(), NOW)
+    assert run.status == "error" and "surprise" in run.error and run.finished_at is not None

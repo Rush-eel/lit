@@ -1,3 +1,4 @@
+import logging
 import re
 from datetime import date, datetime, timedelta
 
@@ -9,14 +10,17 @@ from .models import ActivityDay, Problem, Solve, SyncRun, Task, TopicStat
 from .store import get_settings
 from .timeutil import local_date
 
+log = logging.getLogger(__name__)
+
 CATALOG_MAX_AGE = timedelta(days=7)
 _SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _URL_RE = re.compile(r"leetcode\.com/problems/([a-z0-9-]+)")
 
 
-def _upsert_problem(session: Session, p: CatalogProblem, now: datetime) -> bool:
-    """Returns True if a new row was inserted."""
-    row = session.get(Problem, p.slug)
+def _upsert_problem(session: Session, p: CatalogProblem, now: datetime,
+                    known: dict[str, Problem] | None = None) -> bool:
+    """Returns True if a new row was inserted. `known` (all rows) saves a query per problem."""
+    row = session.get(Problem, p.slug) if known is None else known.get(p.slug)
     created = row is None
     if created:
         row = Problem(slug=p.slug, title=p.title, difficulty=p.difficulty)
@@ -33,8 +37,9 @@ def catalog_is_stale(session: Session, now: datetime) -> bool:
 
 def refresh_catalog(session: Session, client, now: datetime) -> int:
     problems = client.get_catalog()
+    known = {p.slug: p for p in session.exec(select(Problem))}
     for p in problems:
-        _upsert_problem(session, p, now)
+        _upsert_problem(session, p, now, known)
     return len(problems)
 
 
@@ -57,17 +62,15 @@ def _apply_profile(session: Session, profile: Profile, today: date) -> tuple[int
         latest[ac.slug] = max(latest.get(ac.slug, ac.timestamp), ac.timestamp)
     session.flush()
 
+    stats = {s.tag_slug: s for s in session.exec(select(TopicStat).where(TopicStat.date == today))}
     for tag, solved in profile.tag_solved.items():
-        stat = session.exec(
-            select(TopicStat).where(TopicStat.date == today, TopicStat.tag_slug == tag)
-        ).first()
-        if stat is None:
-            stat = TopicStat(date=today, tag_slug=tag, solved=solved)
+        stat = stats.get(tag) or TopicStat(date=today, tag_slug=tag, solved=solved)
         stat.solved = solved
         session.add(stat)
 
+    days = {a.date: a for a in session.exec(select(ActivityDay))}
     for day, count in profile.calendar.items():
-        row = session.get(ActivityDay, day) or ActivityDay(date=day, submissions=count)
+        row = days.get(day) or ActivityDay(date=day, submissions=count)
         row.submissions = count
         session.add(row)
 
@@ -128,6 +131,11 @@ def run_sync(session: Session, client, now: datetime) -> SyncRun:
         session.rollback()
         run = session.get(SyncRun, run_id)
         run.status, run.error = "error", str(exc)
+    except Exception as exc:  # a sync must never stay "running" or take the app down
+        log.exception("sync failed")
+        session.rollback()
+        run = session.get(SyncRun, run_id)
+        run.status, run.error = "error", f"Unexpected error: {exc}"
     run.finished_at = now
     session.add(run)
     session.commit()

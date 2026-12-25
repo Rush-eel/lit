@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from ..content import Content
@@ -73,13 +74,8 @@ def _find(session: Session, week_start: date) -> Plan | None:
     return session.exec(select(Plan).where(Plan.week_start == week_start)).first()
 
 
-def get_or_create_plan(session: Session, content: Content, week_start: date, today: date,
-                       now: datetime) -> Plan | None:
-    plan = _find(session, week_start)
-    if plan is not None:
-        return plan
-    if week_start < week_start_of(today):
-        return None
+def _create_plan(session: Session, content: Content, week_start: date, today: date,
+                 now: datetime) -> Plan:
     snap = build_snapshot(session, content, today)
     plan = Plan(week_start=week_start, phase=phase_for(snap.settings, week_start),
                 hours_budget=snap.settings.weekly_hours, focus=[], generated_at=now)
@@ -94,6 +90,23 @@ def get_or_create_plan(session: Session, content: Content, week_start: date, tod
     session.commit()
     session.refresh(plan)
     return plan
+
+
+def get_or_create_plan(session: Session, content: Content, week_start: date, today: date,
+                       now: datetime) -> Plan | None:
+    plan = _find(session, week_start)
+    if plan is not None:
+        return plan
+    if week_start < week_start_of(today):
+        return None
+    try:
+        return _create_plan(session, content, week_start, today, now)
+    except IntegrityError:  # another request created this week's plan first: use that one
+        session.rollback()
+        plan = _find(session, week_start)
+        if plan is None:
+            raise
+        return plan
 
 
 def regenerate_plan(session: Session, content: Content, week_start: date, today: date,

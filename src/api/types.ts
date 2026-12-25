@@ -25,7 +25,7 @@ export interface SyncRun {
   id: number
   started_at: string
   finished_at: string | null
-  status: 'ok' | 'error'
+  status: 'running' | 'ok' | 'error'
   error: string | null
   stats: Record<string, unknown>
 }

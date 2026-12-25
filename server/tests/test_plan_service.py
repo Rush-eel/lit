@@ -79,3 +79,25 @@ def test_snapshot_uses_latest_topic_stats(session):
     snap = build_snapshot(session, get_content(), WED)
     assert snap.tag_solved == {"array": 5}
     assert snap.settings.study_days == (1, 2, 3, 4, 5, 6, 7)
+
+
+def test_concurrent_creation_returns_the_winner(session, engine, monkeypatch):
+    from sqlmodel import Session
+
+    from app.services import plans
+
+    seed_settings(session)
+    real = plans.generate_plan
+
+    def racing(*args, **kwargs):
+        monkeypatch.setattr(plans, "generate_plan", real)
+        session.rollback()  # the shared in-memory connection allows one writer at a time
+        with Session(engine) as other:
+            get_or_create_plan(other, get_content(), MON, WED, NOW)
+        session.add(Plan(week_start=MON, phase="phase1", hours_budget=6, focus=[]))
+        session.flush()
+
+    monkeypatch.setattr(plans, "generate_plan", racing)
+    plan = make(session)
+    assert plan is not None and week_tasks(session, MON)
+    assert len(session.exec(select(Plan)).all()) == 1
