@@ -1,0 +1,8 @@
+fastapi>=0.115
+sqlmodel>=0.0.22
+alembic>=1.14
+httpx>=0.28
+itsdangerous>=2.2
+pyyaml>=6.0
+psycopg[binary]>=3.2
+tzdata>=2024.1
