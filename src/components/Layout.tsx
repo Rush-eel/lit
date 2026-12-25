@@ -1,10 +1,11 @@
-import { CalendarDays, ChartNoAxesColumn, Columns3, ListChecks, Route, Settings as Gear } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumn, Columns3, House, ListChecks, Route, Settings as Gear } from 'lucide-react'
 import { useSettings, useTaskEditError, useToday } from '../api/hooks'
 import { NavLink, Outlet } from 'react-router'
 import { SyncStatus } from './SyncStatus'
 
 const NAV = [
-  { to: '/', label: 'Today', icon: ListChecks },
+  { to: '/', label: 'Home', icon: House },
+  { to: '/today', label: 'Today', icon: ListChecks },
   { to: '/week', label: 'Week', icon: Columns3 },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
@@ -49,7 +50,8 @@ export function Layout() {
         </div>
         <ul className="flex md:flex-col">
           {NAV.map(({ to, label, icon: Icon }) => (
-            <li key={to} className="min-w-0 flex-1 md:flex-none">
+            // Seven don't fit on a phone, so Settings is a button on Home there.
+            <li key={to} className={`min-w-0 flex-1 md:flex-none ${to === '/settings' ? 'max-md:hidden' : ''}`}>
               <NavLink
                 to={to}
                 end={to === '/'}

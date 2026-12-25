@@ -3,7 +3,9 @@ import { useSession } from './api/hooks'
 import { Layout } from './components/Layout'
 import { ErrorNote, Loading } from './components/ui'
 import { Calendar } from './pages/Calendar'
+import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { Play } from './pages/Play'
 import { Progress } from './pages/Progress'
 import { Recap } from './pages/Recap'
 import { Roadmap } from './pages/Roadmap'
@@ -25,7 +27,9 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Today />} />
+          <Route index element={<Home />} />
+          <Route path="today" element={<Today />} />
+          <Route path="play" element={<Play />} />
           <Route path="week/:monday?" element={<Week />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="progress" element={<Progress />} />

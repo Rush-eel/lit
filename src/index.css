@@ -28,6 +28,8 @@
   --dune-5: #9f5c31; /* dark enough for --on-dune text */
   --water: #4f8f9c;
   --on-dune: #fdf3dc;
+  --road: #9f5c31;
+  --road-ahead: #dfbf82;
   --figure: #3d0a1e;
   --sand: #b8505a;
   --sand-shade: #7c2138;
@@ -59,6 +61,8 @@
     --dune-4: #351c2e;
     --dune-5: #26131f;
     --water: #5fa3b5;
+    --road: #a8683c;
+    --road-ahead: #59414a;
     --figure: #f0cf96;
     --sand: #d88a5a;
     --sand-shade: #a85a40;

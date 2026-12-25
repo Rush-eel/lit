@@ -42,3 +42,5 @@ export const problemUrl = (slug: string) => `https://leetcode.com/problems/${slu
 export function hours(h: number): string {
   return `${Number.isInteger(h) ? h : h.toFixed(1)}h`
 }
+
+export const isDone = (t: RoadmapTopic) => t.status === 'done' || t.done

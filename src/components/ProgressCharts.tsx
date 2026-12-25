@@ -1,14 +1,13 @@
 import { Lock } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
-import type { Progress, TrackId } from '../api/types'
+import type { Progress } from '../api/types'
 import { buildHeatmap, heatLevel, niceTicks } from '../lib/charts'
 import { addDays, formatDate, formatMinutes, weekStart } from '../lib/dates'
 import { shortTopicName, type TopicBar } from '../lib/progress'
 import { TRACKS } from '../lib/tracks'
 import { ChartTip, DataTable, LegendSwatch, Meter, useWidth } from './charts'
 import { TopicDune } from './Dunes'
-import { TrackDot } from './ui'
 
 const CODING = TRACKS.coding.color
 const short = (date: string) => formatDate(date, { month: 'short', day: 'numeric' })
@@ -68,30 +67,6 @@ export function TopicDunes({ topics }: { topics: TopicBar[] }) {
               {t.unlocked ? `${t.solved} of ${t.target}` : 'Locked'}
             </span>
           </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/* ---------- Syllabus per quant track ---------- */
-
-export function Syllabus({ rows, next }: { rows: Progress['syllabus']; next?: Partial<Record<TrackId, string>> }) {
-  return (
-    <ul className="divide-y divide-line">
-      {rows.map((r) => (
-        <li key={r.track} className="px-4 py-3 md:px-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2 font-medium">
-              <TrackDot color={TRACKS[r.track].color} />
-              <span className="truncate">{TRACKS[r.track].short}</span>
-            </span>
-            <span className="shrink-0 text-sm text-muted tabular-nums">
-              {r.total ? `${r.done} of ${r.total}` : 'Weekly drills only'}
-            </span>
-          </div>
-          {r.total > 0 && <Meter value={r.done} max={r.total} color={TRACKS[r.track].color} className="mt-2 h-1.5" />}
-          {next?.[r.track] && <p className="mt-1.5 truncate text-sm text-muted">Next: {next[r.track]}</p>}
         </li>
       ))}
     </ul>
@@ -208,11 +183,13 @@ const dayDiff = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_4
 const CELL = 11
 const STEP = 14
 const LEFT = 30
+const MAX_SCALE = 1.5
 const TOP = 18
 const SHADES = ['var(--sunken)', ...[30, 55, 78, 100].map((p) => `color-mix(in srgb, ${CODING} ${p}%, var(--surface))`)]
 
 export function YearHeatmap({ activity, today }: { activity: Progress['activity']; today: string }) {
   const map = buildHeatmap(activity, today)
+  const [outer, room] = useWidth<HTMLDivElement>()
   const scroller = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const [focus, setFocus] = useState(() => ({ w: map.weeks.length - 1, d: map.weeks[map.weeks.length - 1]!.findLastIndex(Boolean) }))
@@ -246,71 +223,76 @@ export function YearHeatmap({ activity, today }: { activity: Progress['activity'
 
   const width = LEFT + map.weeks.length * STEP
   const height = TOP + 7 * STEP
+  // Grows to fill a wide page; on a narrow one it keeps its size and scrolls.
+  const scale = Math.min(MAX_SCALE, Math.max(1, room / width))
   return (
-    <div style={{ maxWidth: width }}>
-      <div ref={wrap} className="relative">
-        <div ref={scroller} className="overflow-x-auto overscroll-x-contain pb-1">
-          <svg
-            width={width}
-            height={height}
-            className="block"
-            role="group"
-            aria-label={`LeetCode submissions per day for the past year: ${plural(map.total, 'submission')} on ${plural(map.activeDays, 'day')}. Use the arrow keys to move between days.`}
-            onKeyDown={onKey}
-            onPointerLeave={() => setTip(null)}
-          >
-            {map.months.map((mo) => (
-              <text key={mo.index} x={LEFT + mo.index * STEP} y={11} className="fill-muted text-[11px]">
-                {mo.label}
-              </text>
-            ))}
-            {['Mon', 'Wed', 'Fri'].map((label, i) => (
-              <text key={label} x={0} y={TOP + i * 2 * STEP + CELL / 2} dy="0.32em" className="fill-muted text-[11px]">
-                {label}
-              </text>
-            ))}
-            {map.weeks.map((col, w) =>
-              col.map((c, d) =>
-                c ? (
-                  <rect
-                    key={c.date}
-                    data-cell={`${w}-${d}`}
-                    x={LEFT + w * STEP}
-                    y={TOP + d * STEP}
-                    width={CELL}
-                    height={CELL}
-                    rx={2.5}
-                    fill={SHADES[heatLevel(c.count, map.max)]}
-                    tabIndex={focus.w === w && focus.d === d ? 0 : -1}
-                    role="img"
-                    aria-label={`${long(c.date)}: ${plural(c.count, 'submission')}`}
-                    className="outline-none focus-visible:stroke-ink hover:stroke-ink"
-                    strokeWidth={1.5}
-                    onPointerEnter={(e) => show(e.currentTarget, c.date, c.count)}
-                    onFocus={(e) => {
-                      setFocus({ w, d })
-                      show(e.currentTarget, c.date, c.count)
-                    }}
-                    onBlur={() => setTip(null)}
-                  />
-                ) : null,
-              ),
-            )}
-          </svg>
+    <div ref={outer}>
+      <div style={{ maxWidth: width * scale }}>
+        <div ref={wrap} className="relative">
+          <div ref={scroller} className="overflow-x-auto overscroll-x-contain pb-1">
+            <svg
+              width={width * scale}
+              height={height * scale}
+              viewBox={`0 0 ${width} ${height}`}
+              className="block"
+              role="group"
+              aria-label={`LeetCode submissions per day for the past year: ${plural(map.total, 'submission')} on ${plural(map.activeDays, 'day')}. Use the arrow keys to move between days.`}
+              onKeyDown={onKey}
+              onPointerLeave={() => setTip(null)}
+            >
+              {map.months.map((mo) => (
+                <text key={mo.index} x={LEFT + mo.index * STEP} y={11} className="fill-muted text-[11px]">
+                  {mo.label}
+                </text>
+              ))}
+              {['Mon', 'Wed', 'Fri'].map((label, i) => (
+                <text key={label} x={0} y={TOP + i * 2 * STEP + CELL / 2} dy="0.32em" className="fill-muted text-[11px]">
+                  {label}
+                </text>
+              ))}
+              {map.weeks.map((col, w) =>
+                col.map((c, d) =>
+                  c ? (
+                    <rect
+                      key={c.date}
+                      data-cell={`${w}-${d}`}
+                      x={LEFT + w * STEP}
+                      y={TOP + d * STEP}
+                      width={CELL}
+                      height={CELL}
+                      rx={2.5}
+                      fill={SHADES[heatLevel(c.count, map.max)]}
+                      tabIndex={focus.w === w && focus.d === d ? 0 : -1}
+                      role="img"
+                      aria-label={`${long(c.date)}: ${plural(c.count, 'submission')}`}
+                      className="outline-none focus-visible:stroke-ink hover:stroke-ink"
+                      strokeWidth={1.5}
+                      onPointerEnter={(e) => show(e.currentTarget, c.date, c.count)}
+                      onFocus={(e) => {
+                        setFocus({ w, d })
+                        show(e.currentTarget, c.date, c.count)
+                      }}
+                      onBlur={() => setTip(null)}
+                    />
+                  ) : null,
+                ),
+              )}
+            </svg>
+          </div>
+          {tip && <ChartTip x={tip.x} y={tip.y} width={wrapW} value={plural(tip.count, 'submission')} label={long(tip.date)} />}
         </div>
-        {tip && <ChartTip x={tip.x} y={tip.y} width={wrapW} value={plural(tip.count, 'submission')} label={long(tip.date)} />}
-      </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted">
-        <span>
-          {plural(map.total, 'submission')} on {plural(map.activeDays, 'day')} in the past year
-        </span>
-        <span className="flex items-center gap-1" aria-hidden>
-          Less
-          {SHADES.map((s) => (
-            <span key={s} className="size-[11px] rounded-[2.5px]" style={{ background: s }} />
-          ))}
-          More
-        </span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted">
+          <span>
+            {plural(map.total, 'submission')} on {plural(map.activeDays, 'day')} in the past year
+          </span>
+          <span className="flex items-center gap-1" aria-hidden>
+            Less
+            {SHADES.map((s) => (
+              <span key={s} className="size-[11px] rounded-[2.5px]" style={{ background: s }} />
+            ))}
+            More
+          </span>
+        </div>
       </div>
     </div>
   )

@@ -33,3 +33,7 @@ export function totals(tasks: Task[]) {
     { planned: 0, done: 0 },
   )
 }
+
+/** The daily challenge opens once today's list is finished, and on days with no list. */
+export const challengeOpen = (tasks: Pick<Task, 'status'>[]) =>
+  tasks.every((t) => t.status !== 'todo') && (tasks.length === 0 || tasks.some((t) => t.status === 'done'))

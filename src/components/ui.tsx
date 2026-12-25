@@ -62,6 +62,29 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: Reac
   )
 }
 
+/** A ruled strip of big numbers. */
+export function Stats({ label, items }: { label: string; items: { label: string; value: ReactNode; note?: string }[] }) {
+  return (
+    <section className="border-b border-line">
+      <h2 className="sr-only">{label}</h2>
+      <dl className="ruled grid-cols-2 sm:grid-cols-4">
+        {items.map((s) => (
+          <div key={s.label} className="px-4 py-2.5 md:px-5">
+            <dt className="text-sm text-muted">{s.label}</dt>
+            <dd className="font-serif text-4xl leading-tight tabular-nums">
+              {s.value}
+              {s.note && <span className="ml-2 font-sans text-sm text-muted">{s.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+export const linkButton =
+  'inline-flex min-h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-bg hover:opacity-85'
+
 /** The tinted heading strip on top of a section. */
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (

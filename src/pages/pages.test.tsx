@@ -109,7 +109,14 @@ const roadmap: RoadmapData = {
   ],
 }
 
+/** jsdom has no media queries: say whether the screen is wide. */
+const screenIs = (size: 'wide' | 'narrow') =>
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.includes('min-width') && size === 'wide', addEventListener: () => {}, removeEventListener: () => {},
+  }))
+
 it('sends both status and confidence when the topic status changes', async () => {
+  screenIs('wide')
   routes = {
     'GET /api/roadmap': () => ({ status: 200, body: roadmap }),
     'PUT /api/topics/prob-counting/progress': () => ({ status: 200, body: {} }),
@@ -146,6 +153,7 @@ it('sends both status and confidence when the topic status changes', async () =>
 })
 
 it('switches tracks from the tabs and keeps the track in the URL', async () => {
+  screenIs('wide')
   routes = { 'GET /api/roadmap': () => ({ status: 200, body: roadmap }) }
   const user = userEvent.setup()
   wrap(<Roadmap />, '/roadmap')
@@ -166,10 +174,27 @@ it('switches tracks from the tabs and keeps the track in the URL', async () => {
 })
 
 it('opens the track named in the URL', async () => {
+  screenIs('wide')
   routes = { 'GET /api/roadmap': () => ({ status: 200, body: roadmap }) }
   wrap(<Roadmap />, '/roadmap?track=coding')
   expect(await screen.findByRole('tab', { name: /Coding/ })).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('heading', { name: 'Arrays', level: 2 })).toBeInTheDocument()
+})
+
+it('opens a topic over the map on a phone, and closing it goes back to the map', async () => {
+  screenIs('narrow')
+  routes = { 'GET /api/roadmap': () => ({ status: 200, body: roadmap }) }
+  const user = userEvent.setup()
+  wrap(<Roadmap />, '/roadmap')
+  const counting = await screen.findByRole('button', { name: /Counting/ })
+  expect(counting).toHaveAttribute('aria-current', 'step')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await user.click(counting)
+  const sheet = screen.getByRole('dialog', { name: 'Counting' })
+  expect(within(sheet).getByRole('checkbox', { name: 'Read ch. 1' })).toBeInTheDocument()
+  await user.click(within(sheet).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(location()).toBe('/roadmap?track=probability')
 })
 
 const progress: ProgressData = {
@@ -192,31 +217,26 @@ function progressRoutes() {
   }
 }
 
-it('shows each coding topic as a dune with its count on the overview', async () => {
+it('shows each coding topic as a dune with its count on the first tab', async () => {
   progressRoutes()
   wrap(<Progress />, '/progress')
-  expect(await screen.findByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+  expect(await screen.findByRole('tab', { name: 'Coding' })).toHaveAttribute('aria-selected', 'true')
   const arrays = screen.getByRole('link', { name: /Arrays/ })
   expect(arrays).toHaveTextContent('4 of 10')
   expect(arrays).toHaveAttribute('href', '/roadmap?track=coding&topic=cp-arrays')
   expect(screen.getByRole('link', { name: /Graphs/ })).toHaveTextContent('Locked')
-  expect(await screen.findByText('Next: Counting')).toBeInTheDocument()
 })
 
 it('opens the tab named in the URL and keeps switching tabs in it', async () => {
   progressRoutes()
   const user = userEvent.setup()
-  wrap(<Progress />, '/progress?tab=activity')
-  expect(await screen.findByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getByRole('heading', { name: 'Past year' })).toBeInTheDocument()
-
-  await user.click(screen.getByRole('tab', { name: 'Coding topics' }))
-  expect(location()).toBe('/progress?tab=topics')
+  wrap(<Progress />, '/progress?tab=topics')
+  expect(await screen.findByRole('tab', { name: 'Coding targets' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('heading', { name: 'Solved vs target' })).toBeInTheDocument()
 
   await user.click(screen.getByRole('tab', { name: 'Quant tracks' }))
   expect(await screen.findByRole('link', { name: /Bayes/ })).toHaveTextContent('Locked')
 
-  await user.click(screen.getByRole('tab', { name: 'Overview' }))
+  await user.click(screen.getByRole('tab', { name: 'Coding' }))
   expect(location()).toBe('/progress')
 })

@@ -17,6 +17,15 @@ export function Palm(props: Mark) {
   )
 }
 
+export function Flag(props: Mark) {
+  return (
+    <svg aria-hidden viewBox="0 0 30 50" {...props}>
+      <path d="M6 2V50" stroke="var(--figure)" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M7 3C14 0 20 8 28 4V20C20 24 14 16 7 19Z" fill="var(--sand)" />
+    </svg>
+  )
+}
+
 export function Traveller(props: Mark) {
   return (
     <svg aria-hidden viewBox="0 0 20 34" fill="var(--figure)" {...props}>

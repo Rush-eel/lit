@@ -1,12 +1,13 @@
-import { Check, CircleCheck, ExternalLink, Lock } from 'lucide-react'
-import { useId, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Check, ExternalLink, Lock, X } from 'lucide-react'
+import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useResourceDone, useRoadmap, useTopicProgress } from '../api/hooks'
 import type { Resource, Roadmap as RoadmapData, RoadmapTopic, TopicStatus, TrackId } from '../api/types'
 import { Meter } from '../components/charts'
-import { ErrorNote, Loading, PageHeader, SectionTitle, Tabs, TrackDot } from '../components/ui'
+import { RoadMap } from '../components/RoadMap'
+import { Button, ErrorNote, Loading, PageHeader, SectionTitle, Tabs, TrackDot } from '../components/ui'
 import { formatMinutes } from '../lib/dates'
-import { defaultOpenTopic, hours, prettySlug, problemUrl, STATUS_LABELS, topicProgress } from '../lib/roadmap'
+import { defaultOpenTopic, hours, isDone, prettySlug, problemUrl, STATUS_LABELS, topicProgress } from '../lib/roadmap'
 import { TRACKS } from '../lib/tracks'
 
 export function Roadmap() {
@@ -31,9 +32,7 @@ export function Roadmap() {
 type Track = RoadmapData['tracks'][number]
 type Placed = { topic: RoadmapTopic; track: TrackId }
 
-const isDone = (t: RoadmapTopic) => t.status === 'done' || t.done
-
-/** Wide screens show the topic beside the grid; narrower ones open it under the tapped topic. */
+/** Wide screens show the topic beside the map; narrower ones open it in a sheet over it. */
 const WIDE = '(min-width: 64rem)'
 function useWide() {
   return useSyncExternalStore(
@@ -50,18 +49,14 @@ function useWide() {
 function Board({ tracks }: { tracks: Track[] }) {
   const [params, setParams] = useSearchParams()
   const wide = useWide()
-  const [closed, setClosed] = useState(false)
   const track = tracks.find((t) => t.id === params.get('track')) ?? tracks[0]!
-  const selected =
-    track.topics.find((t) => t.id === params.get('topic')) ??
-    track.topics.find((t) => t.id === defaultOpenTopic(track.topics)) ??
-    track.topics[0]
+  const picked = track.topics.find((t) => t.id === params.get('topic'))
+  const here = defaultOpenTopic(track.topics)
+  // Beside the map there is room for a topic from the start; on a phone it opens over the map when tapped.
+  const open = picked ?? (wide ? (track.topics.find((t) => t.id === here) ?? track.topics[0]) : undefined)
   const all: Placed[] = tracks.flatMap((t) => t.topics.map((topic) => ({ topic, track: t.id })))
-  const detailId = 'topic-detail'
-  const open = selected && (wide || !closed) ? selected : undefined
 
-  const go = (trackId: TrackId, topicId?: string) => {
-    setClosed(false)
+  const go = (trackId: TrackId, topicId?: string) =>
     setParams(
       (p) => {
         p.set('track', trackId)
@@ -71,20 +66,13 @@ function Board({ tracks }: { tracks: Track[] }) {
       },
       { replace: true },
     )
-  }
   const jump = (to: Placed) => {
     go(to.track, to.topic.id)
     requestAnimationFrame(() => document.getElementById(`topic-${to.topic.id}`)?.scrollIntoView?.({ block: 'nearest' }))
   }
-  const tap = (t: RoadmapTopic) => {
-    if (t.id === selected?.id) setClosed((c) => !c)
-    else go(track.id, t.id)
-  }
-
   const detail = open && (
-    <TopicDetail key={open.id} id={detailId} topic={open} track={track.id} all={all} onJump={jump} />
+    <TopicDetail key={open.id} id={DETAIL} topic={open} track={track.id} all={all} onJump={jump} />
   )
-  const topics = track.topics
 
   return (
     <>
@@ -113,97 +101,58 @@ function Board({ tracks }: { tracks: Track[] }) {
         aria-labelledby={`track-tab-${track.id}`}
         className="ruled flex-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
       >
-        <div>
-          <ul className="ruled border-b border-line lg:grid-cols-2">
-            {topics.map((t) => (
-              <TopicTile
-                key={t.id}
-                topic={t}
-                color={TRACKS[track.id].color}
-                open={open?.id === t.id}
-                selected={selected?.id === t.id}
-                controls={detailId}
-                onSelect={() => tap(t)}
-              >
-                {!wide && open?.id === t.id && detail}
-              </TopicTile>
-            ))}
-            {topics.length % 2 === 1 && <li aria-hidden className="hidden lg:block" />}
-          </ul>
+        <div className="bg-sunken!">
+          <RoadMap
+            key={track.id}
+            topics={track.topics}
+            color={TRACKS[track.id].color}
+            here={here}
+            open={open?.id}
+            controls={DETAIL}
+            onSelect={(id) => go(track.id, id)}
+          />
         </div>
-        {wide && <div>{detail}</div>}
+        {wide && (
+          <div>
+            <div className="lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto">{detail}</div>
+          </div>
+        )}
       </div>
+      {!wide && open && (
+        <Sheet label={open.name} onClose={() => go(track.id)}>
+          {detail}
+        </Sheet>
+      )}
     </>
   )
 }
 
-function TopicTile({
-  topic,
-  color,
-  open,
-  selected,
-  controls,
-  onSelect,
-  children,
-}: {
-  topic: RoadmapTopic
-  color: string
-  open: boolean
-  selected: boolean
-  controls: string
-  onSelect: () => void
-  children?: ReactNode
-}) {
-  const { done, total } = topicProgress(topic)
-  // The detail opening right below already lists every resource.
-  const preview = topic.target === undefined && !children ? topic.resources.slice(0, 3) : []
+const DETAIL = 'topic-detail'
+
+/** A panel over the lower part of the screen, so the map underneath stays where it was. */
+function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || el.open) return
+    if (el.showModal) el.showModal()
+    else el.setAttribute('open', '')
+  }, [])
   return (
-    <li>
-      <h3 className="lg:h-full">
-        <button
-          type="button"
-          id={`topic-${topic.id}`}
-          aria-expanded={open}
-          aria-controls={open ? controls : undefined}
-          onClick={onSelect}
-          className={`flex w-full flex-col scroll-mt-2 px-4 text-wrap lg:h-full py-3 text-left md:px-5 ${
-            selected ? 'bg-now' : topic.locked ? 'bg-sunken hover:bg-now/60' : 'hover:bg-sunken'
-          }`}
-          style={selected ? { boxShadow: `inset 3px 0 0 ${color}` } : undefined}
-        >
-          <span className="flex items-baseline justify-between gap-3">
-            <span className={`min-w-0 leading-snug ${topic.locked ? 'text-muted' : 'font-medium'}`}>
-              {topic.name}
-              {isDone(topic) && (
-                <>
-                  <CircleCheck aria-hidden className="ml-1.5 inline size-4 align-[-0.15em]" style={{ color }} />
-                  <span className="sr-only">, done</span>
-                </>
-              )}
-            </span>
-            <span className="shrink-0 text-sm text-muted tabular-nums">
-              {topic.locked ? 'Locked' : total ? `${done}/${total}` : 'Weekly'}
-            </span>
-          </span>
-          {total > 0 && (
-            <Meter value={done} max={total} color={topic.locked ? 'var(--muted)' : color} className="mt-2 h-1.5" />
-          )}
-          {preview.length > 0 && (
-            <span
-              aria-hidden
-              className="mt-2 block space-y-1 border-l-2 border-line pl-3 text-sm leading-snug text-muted"
-            >
-              {preview.map((r) => (
-                <span key={r.id} className="block">
-                  {r.title}
-                </span>
-              ))}
-            </span>
-          )}
-        </button>
-      </h3>
+    <dialog
+      ref={ref}
+      aria-label={label}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-xl border-t border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+    >
+      <div className="sticky top-0 z-10 flex justify-end border-b border-line bg-now px-2">
+        <Button variant="ghost" className="min-h-11" onClick={onClose}>
+          <X aria-hidden className="size-4" /> Close
+        </Button>
+      </div>
       {children}
-    </li>
+    </dialog>
   )
 }
 

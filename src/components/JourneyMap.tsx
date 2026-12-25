@@ -5,7 +5,7 @@ import type { Journey, JourneyWeek } from '../api/types'
 import { formatDate, formatMinutes, weekStart } from '../lib/dates'
 import { duneHeight, MAP_HEIGHT, pathHeight, plural, STRETCH, weeksAhead, weekShare } from '../lib/journey'
 import { shortTopicName } from '../lib/progress'
-import { Palm, Traveller } from './Dunes'
+import { Flag, Palm, Traveller } from './Dunes'
 import { ErrorNote, Loading } from './ui'
 
 const day = (d: string) => formatDate(d, { month: 'short', day: 'numeric' })
@@ -74,7 +74,7 @@ function Walk({ journey: { weeks, contest_date: contest }, today }: { journey: J
             style={{ left: at, bottom: pathHeight(at) - 3 }}
           />
           {contest && contest >= today && (
-            <Flag x={contestX(contest, weeks.length, ahead)} text={`Contest, ${day(contest)}`} />
+            <ContestFlag x={contestX(contest, weeks.length, ahead)} text={`Contest, ${day(contest)}`} />
           )}
         </div>
       </div>
@@ -161,14 +161,11 @@ function Stretch({ week: w, index, current }: { week: JourneyWeek; index: number
   )
 }
 
-function Flag({ x, text }: { x: number; text: string }) {
+function ContestFlag({ x, text }: { x: number; text: string }) {
   return (
     <div className="pointer-events-none absolute -translate-x-1/2 text-center" style={{ left: x, bottom: pathHeight(x) - 2 }}>
       <span className="block rounded-md bg-surface/90 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap">{text}</span>
-      <svg aria-hidden viewBox="0 0 30 50" className="mx-auto mt-1 h-14 w-auto">
-        <path d="M6 2V50" stroke="var(--figure)" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M7 3C14 0 20 8 28 4V20C20 24 14 16 7 19Z" fill="var(--sand)" />
-      </svg>
+      <Flag className="mx-auto mt-1 h-14 w-auto" />
     </div>
   )
 }

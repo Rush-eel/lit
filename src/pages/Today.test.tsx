@@ -19,8 +19,8 @@ it('puts the first open task up front and moves on when it is done', async () =>
   expect(screen.getByText('2 tasks, about 1h.')).toBeInTheDocument()
   const later = screen.getByRole('heading', { name: 'After that' }).closest('section')!
   expect(within(later).getByText('Second')).toBeInTheDocument()
-  // Later days exist only inside the closed fold.
-  expect(screen.getByText('Tomorrow').closest('details')).not.toHaveAttribute('open')
+  // Later days stay out of sight until asked for.
+  expect(screen.queryByText('Tomorrow')).not.toBeInTheDocument()
 
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Edit First' }))
@@ -78,4 +78,22 @@ it('does not offer the short day for tasks you added yourself', async () => {
   renderAt('/', '/', <Today />)
   await screen.findByRole('heading', { name: 'Mine' })
   expect(screen.queryByRole('button', { name: /Short on time/ })).not.toBeInTheDocument()
+})
+
+it('opens one extra at a time below the menu, leaving the day above alone', async () => {
+  fakeApi([makeTask({ id: 941, title: 'Main thing', kind: 'reading' })])
+  renderAt('/', '/', <Today />)
+  const add = await screen.findByRole('button', { name: 'Add a task' })
+  const other = screen.getByRole('button', { name: 'Do a different problem' })
+  const above = add.parentElement!.parentElement!
+  const before = above.children.length
+  await userEvent.click(add)
+  const panel = screen.getByRole('region', { name: 'Add a task' })
+  expect(above).not.toContainElement(panel)
+  expect(above.children.length).toBe(before)
+  await userEvent.click(other)
+  expect(screen.queryByRole('region', { name: 'Add a task' })).not.toBeInTheDocument()
+  await userEvent.click(other)
+  expect(other).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('region', { name: 'Do a different problem' })).not.toBeInTheDocument()
 })
