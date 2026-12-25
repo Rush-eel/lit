@@ -38,10 +38,17 @@ class Config:
 def get_config() -> Config:
     _load_dotenv()
     db_url = os.environ.get("DATABASE_URL", "").strip() or f"sqlite:///{SERVER_DIR / 'dev.db'}"
+    secure_cookies = os.environ.get("VERCEL", "") == "1"
+    session_secret = os.environ.get("SESSION_SECRET", "").strip()
+    if not session_secret:
+        if secure_cookies:
+            # Fail closed: never sign sessions with the in-repo fallback key in production.
+            raise RuntimeError("SESSION_SECRET must be set in production")
+        session_secret = "dev-insecure-secret"
     return Config(
         app_password=os.environ.get("APP_PASSWORD", ""),
-        session_secret=os.environ.get("SESSION_SECRET", "dev-insecure-secret"),
+        session_secret=session_secret,
         database_url=_normalize_db_url(db_url),
         cron_secret=os.environ.get("CRON_SECRET", ""),
-        secure_cookies=os.environ.get("VERCEL", "") == "1",
+        secure_cookies=secure_cookies,
     )
