@@ -1,6 +1,6 @@
 tracks:
-  - {id: coding, name: Coding, color: "#6366f1"}
-  - {id: probability, name: Probability, color: "#f59e0b"}
-  - {id: stats_linalg_ml, name: "Stats, Linear Algebra & ML", color: "#10b981"}
-  - {id: brainteasers, name: Brainteasers, color: "#ec4899"}
-  - {id: mental_math, name: Mental Math, color: "#06b6d4"}
+  - {id: coding, name: Coding, color: "#2f5bd7"}
+  - {id: probability, name: Probability, color: "#d9730d"}
+  - {id: stats_linalg_ml, name: "Stats, Linear Algebra & ML", color: "#0a7d5e"}
+  - {id: brainteasers, name: Brainteasers, color: "#e56aa3"}
+  - {id: mental_math, name: Mental Math, color: "#8a5a00"}

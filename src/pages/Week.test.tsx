@@ -37,7 +37,7 @@ it("doesn't create a future week's plan just by looking at it", async () => {
   renderAt('/week/2026-12-28', '/week/:monday?', <Week />)
   const tuesday = await screen.findByRole('group', { name: 'Tuesday, December 29' })
   expect(within(tuesday).getByText('Dentist')).toBeInTheDocument()
-  expect(screen.getByText(/Not planned yet\. lit plans a week when it starts/)).toBeInTheDocument()
+  expect(screen.getByText(/lit plans a week when it starts/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Regenerate' })).not.toBeInTheDocument()
   expect(fetchMock.mock.calls.map(([u]) => String(u))).not.toContain('/api/plans/2026-12-28')
 })

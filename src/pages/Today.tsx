@@ -114,6 +114,7 @@ function NextPicks() {
     <section>
       <SectionTitle>What should I do next?</SectionTitle>
       {next.isError && <ErrorNote error={next.error} retry={() => next.refetch()} />}
+      {next.isPending && <p className="text-sm text-muted">Loading…</p>}
       {next.data?.length === 0 && <p className="text-sm text-muted">No picks yet. Sync to load the problem list.</p>}
       <ul className="space-y-3">
         {next.data?.map((p) => (

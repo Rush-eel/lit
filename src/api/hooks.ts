@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { weekStart } from '../lib/dates'
 import { api, ApiError } from './client'
 import type {
@@ -71,6 +71,7 @@ function useTaskMutation<V>(send: (v: V) => Promise<unknown>, edit: (tasks: Task
   const qc = useQueryClient()
   const predicate = (q: { queryKey: readonly unknown[] }) => (TASK_KEYS as readonly unknown[]).includes(q.queryKey[0])
   return useMutation({
+    mutationKey: ['task-edit'],
     mutationFn: send,
     onMutate: async (v: V) => {
       await qc.cancelQueries({ predicate })
@@ -81,6 +82,15 @@ function useTaskMutation<V>(send: (v: V) => Promise<unknown>, edit: (tasks: Task
     onError: (_e, _v, before) => before?.forEach(([key, data]) => qc.setQueryData(key, data)),
     onSettled: () => refreshAll(qc),
   })
+}
+
+/** The error of the latest task edit, if it failed (its change has been rolled back). */
+export function useTaskEditError(): Error | null {
+  const edits = useMutationState({
+    filters: { mutationKey: ['task-edit'] },
+    select: (m) => (m.state.status === 'error' ? m.state.error : null),
+  })
+  return edits.at(-1) ?? null
 }
 
 export const useUpdateTask = () =>

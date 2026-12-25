@@ -101,3 +101,48 @@ def test_concurrent_creation_returns_the_winner(session, engine, monkeypatch):
     plan = make(session)
     assert plan is not None and week_tasks(session, MON)
     assert len(session.exec(select(Plan)).all()) == 1
+
+
+NEXT = date(2026, 12, 28)
+
+
+def _todo(session, plan):
+    return session.exec(select(Task).where(Task.plan_id == plan.id, Task.status == "todo")).all()
+
+
+def test_planning_ahead_leaves_this_week_alone(session):
+    seed_settings(session)
+    seed_problems(session)
+    this = make(session)
+    before = {(t.id, t.date) for t in _todo(session, this)}
+    ahead = make(session, week=NEXT)
+    assert before and {(t.id, t.date) for t in _todo(session, this)} == before
+    planned = {t.ref for t in _todo(session, this)} - {"timed-set"}
+    assert not planned & {t.ref for t in _todo(session, ahead)}  # nothing planned twice
+
+
+def test_plan_made_ahead_carries_over_once_when_its_week_starts(session):
+    seed_settings(session)
+    seed_problems(session)
+    this = make(session)
+    ahead = make(session, week=NEXT)
+    later = datetime(2026, 12, 29, 15, 0)
+
+    def read():
+        return get_or_create_plan(session, get_content(), NEXT, date(2026, 12, 29), later)
+
+    old = {t.id for t in _todo(session, this)}
+    assert read().id == ahead.id
+    moved = [t for t in week_tasks(session, NEXT) if t.id in old]
+    assert 1 <= len(moved) <= 3 and all(t.date == date(2026, 12, 29) for t in moved)
+    assert _todo(session, this) == []
+    refs = [t.ref for t in _todo(session, ahead) if t.ref]
+    assert len(refs) == len(set(refs))
+
+    # Un-checking an old task later must not pull it into this week.
+    old_task = session.exec(select(Task).where(Task.plan_id == this.id)).first() or moved[0]
+    old_task.plan_id, old_task.date, old_task.status = this.id, date(2026, 12, 24), "todo"
+    session.add(old_task)
+    session.commit()
+    read()
+    assert old_task.date == date(2026, 12, 24)

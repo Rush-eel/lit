@@ -17,7 +17,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 /** Activity shades, light to dark: one hue mixed into the surface. */
 const SHADE = [0, 14, 26, 40, 56]
 const shade = (level: number) =>
-  level ? `color-mix(in srgb, var(--good) ${SHADE[level]}%, var(--surface))` : undefined
+  level ? `color-mix(in srgb, var(--t-coding) ${SHADE[level]}%, var(--surface))` : undefined
 
 export function Calendar() {
   const settings = useSettings()

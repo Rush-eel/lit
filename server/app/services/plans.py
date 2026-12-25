@@ -7,8 +7,9 @@ from ..content import Content
 from ..models import Plan, Task
 from ..planner import ExistingTask, WeeklyPlan, generate_plan, phase_for
 from ..planner.schedule import study_dates
-from ..timeutil import week_start_of
-from .snapshot import build_snapshot
+from ..store import get_settings
+from ..timeutil import local_date, week_start_of
+from .snapshot import build_snapshot, planner_settings
 from .views import task_view
 
 CARRY_OVER_LIMIT = 3
@@ -57,17 +58,39 @@ def _persist(session: Session, plan: Plan, weekly: WeeklyPlan, now: datetime) ->
                          sort_order=order, created_at=now))
 
 
-def _carry_over(session: Session, prev: Plan, plan: Plan, first_date: date) -> None:
+def _carry_over(session: Session, plan: Plan, today: date) -> None:
+    """Moves last week's most recent unfinished tasks into `plan`; the rest become skipped."""
+    prev = _find(session, plan.week_start - timedelta(days=7))
+    dates = study_dates(plan.week_start, get_settings(session).study_days, today)
+    if prev is None or not dates:
+        return
+    here = {t.ref for t in week_tasks(session, plan.week_start) if t.ref}
     todo = session.exec(
         select(Task).where(Task.plan_id == prev.id, Task.status == "todo")
         .order_by(Task.date.desc(), Task.id.desc())
     ).all()
-    for t in todo[:CARRY_OVER_LIMIT]:
-        t.plan_id, t.date = plan.id, first_date
+    moved = 0
+    for t in todo:
+        if moved < CARRY_OVER_LIMIT and t.ref not in here:
+            t.plan_id, t.date = plan.id, dates[0]
+            moved += 1
+        else:
+            t.status = "skipped"
         session.add(t)
-    for t in todo[CARRY_OVER_LIMIT:]:
-        t.status = "skipped"
-        session.add(t)
+    session.flush()
+
+
+def _open_refs(session: Session, before: date) -> frozenset[str]:
+    """Refs still to do in the week before `before`, so planning ahead doesn't repeat them."""
+    return frozenset(t.ref for t in week_tasks(session, before - timedelta(days=7))
+                     if t.ref and t.status == "todo")
+
+
+def _generate(session: Session, content: Content, plan: Plan, today: date, now: datetime) -> None:
+    ahead = _open_refs(session, plan.week_start) if plan.week_start > today else frozenset()
+    weekly = generate_plan(build_snapshot(session, content, today), plan.week_start,
+                           _existing(session, plan.week_start), ahead)
+    _persist(session, plan, weekly, now)
 
 
 def _find(session: Session, week_start: date) -> Plan | None:
@@ -76,17 +99,14 @@ def _find(session: Session, week_start: date) -> Plan | None:
 
 def _create_plan(session: Session, content: Content, week_start: date, today: date,
                  now: datetime) -> Plan:
-    snap = build_snapshot(session, content, today)
-    plan = Plan(week_start=week_start, phase=phase_for(snap.settings, week_start),
-                hours_budget=snap.settings.weekly_hours, focus=[], generated_at=now)
+    settings = planner_settings(get_settings(session))
+    plan = Plan(week_start=week_start, phase=phase_for(settings, week_start),
+                hours_budget=settings.weekly_hours, focus=[], generated_at=now)
     session.add(plan)
     session.flush()
-    dates = study_dates(week_start, snap.settings.study_days, max(week_start, today))
-    prev = _find(session, week_start - timedelta(days=7))
-    if prev is not None and dates:
-        _carry_over(session, prev, plan, dates[0])
-        session.flush()
-    _persist(session, plan, generate_plan(snap, week_start, _existing(session, week_start)), now)
+    if week_start <= today:  # planning ahead must leave the current week alone
+        _carry_over(session, plan, today)
+    _generate(session, content, plan, today, now)
     session.commit()
     session.refresh(plan)
     return plan
@@ -96,6 +116,13 @@ def get_or_create_plan(session: Session, content: Content, week_start: date, tod
                        now: datetime) -> Plan | None:
     plan = _find(session, week_start)
     if plan is not None:
+        made_on = local_date(plan.generated_at, get_settings(session).timezone)
+        if made_on < week_start <= today:  # planned ahead, and its week has now begun
+            _carry_over(session, plan, today)
+            plan.generated_at = now
+            session.add(plan)
+            session.commit()
+            session.refresh(plan)
         return plan
     if week_start < week_start_of(today):
         return None
@@ -111,15 +138,15 @@ def get_or_create_plan(session: Session, content: Content, week_start: date, tod
 
 def regenerate_plan(session: Session, content: Content, week_start: date, today: date,
                     now: datetime) -> Plan:
-    plan = _find(session, week_start)
-    if plan is None:
-        return get_or_create_plan(session, content, week_start, today, now)
+    existed = _find(session, week_start) is not None
+    plan = get_or_create_plan(session, content, week_start, today, now)
+    if not existed:
+        return plan
     for t in session.exec(select(Task).where(Task.plan_id == plan.id)).all():
         if t.status in ("todo", "skipped") and t.date >= today:
             session.delete(t)
     session.flush()
-    snap = build_snapshot(session, content, today)
-    _persist(session, plan, generate_plan(snap, week_start, _existing(session, week_start)), now)
+    _generate(session, content, plan, today, now)
     session.commit()
     session.refresh(plan)
     return plan

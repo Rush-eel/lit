@@ -40,8 +40,8 @@ export function Week() {
   const valid = param === undefined || isDate(param)
   const monday = param && valid ? weekStart(param) : todayDate ? weekStart(todayDate) : undefined
   const future = !!monday && !!todayDate && monday > weekStart(todayDate)
-  // Reading a future week's plan creates it, and creating one runs the new-week carry-over on the
-  // current week's unfinished tasks. So a future week's plan is read only once it already exists.
+  // Reading a week's plan creates it. A plan made early misses later solves, so looking at a
+  // future week doesn't make one: that takes the "Plan this week now" button.
   const from = monday ?? ''
   const to = monday ? addDays(monday, 6) : ''
   const loose = useTasks(from, to, !!monday && (!connected || future))
@@ -96,6 +96,7 @@ function WeekView({
   const past = monday < thisWeek
   const future = monday > thisWeek
   const [confirming, setConfirming] = useState(false)
+  const planNow = useRegenerate()
   const sub = plan ? PHASES[plan.phase] : !connected || future ? 'Not planned yet' : 'No plan for this week'
 
   return (
@@ -127,11 +128,19 @@ function WeekView({
       {confirming && <ConfirmRegenerate monday={monday} current={!future} close={() => setConfirming(false)} />}
       {!connected && <Setup />}
       {connected && !plan && (
-        <p className="mb-6 text-sm text-muted">
-          {future
-            ? 'Not planned yet. lit plans a week when it starts, from your progress by then. Tasks you add for these days show here.'
-            : 'This week has no plan. Plans are made from the week they start.'}
-        </p>
+        <div className="mb-6 space-y-3 text-sm text-muted">
+          <p>
+            {future
+              ? 'lit plans a week when it starts, from your progress by then. You can also plan it now.'
+              : 'This week has no plan. Plans are made from the week they start.'}
+          </p>
+          {future && (
+            <Button className="text-ink max-sm:min-h-10" onClick={() => planNow.mutate(monday)} disabled={planNow.isPending}>
+              {planNow.isPending ? 'Planning…' : 'Plan this week now'}
+            </Button>
+          )}
+          {planNow.isError && <ErrorNote error={planNow.error} />}
+        </div>
       )}
       {future && plan && (
         <p className="mb-6 text-sm text-muted">
@@ -514,7 +523,7 @@ function CardBody({
         >
           {task.title}
         </p>
-        <div className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+        <div className="mt-0.5 flex items-center gap-1 text-xs text-muted lg:-ml-6">
           <span className="whitespace-nowrap tabular-nums">{formatMinutes(task.est_minutes)}</span>
           {skipped && <span>, skipped</span>}
           <span className="-my-2.5 -mr-0.5 ml-auto flex items-center lg:my-0">

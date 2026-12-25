@@ -11,7 +11,8 @@ from .types import DIFFICULTIES, ExistingTask, Pick, Snapshot, WeeklyPlan
 
 
 def generate_plan(snap: Snapshot, week_start: date,
-                  existing: list[ExistingTask] | tuple = ()) -> WeeklyPlan:
+                  existing: list[ExistingTask] | tuple = (),
+                  planned_elsewhere: frozenset[str] = frozenset()) -> WeeklyPlan:
     s = snap.settings
     content = snap.content
     phase = phase_for(s, week_start)
@@ -38,12 +39,13 @@ def generate_plan(snap: Snapshot, week_start: date,
         factor = capacity_left / total if total else 0.0
         remaining = {t: v * factor for t, v in remaining.items()}
 
-    excluded = {t.ref for t in existing if t.ref}
+    in_week = {t.ref for t in existing if t.ref}
+    excluded = in_week | planned_elsewhere
     plan = WeeklyPlan(week_start=week_start, phase=phase, hours_budget=s.weekly_hours)
     drafts = []
     if "coding" in remaining:
         focus, coding = coding_drafts(snap, remaining["coding"], excluded, phase,
-                                      include_practice=PRACTICE_REF not in excluded)
+                                      include_practice=PRACTICE_REF not in in_week)
         plan.focus += focus
         drafts += coding
     for track in TRACK_IDS:

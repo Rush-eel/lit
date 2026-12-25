@@ -1,4 +1,5 @@
 import { CalendarDays, ChartNoAxesColumn, Columns3, ListChecks, Route, Settings as Gear } from 'lucide-react'
+import { useTaskEditError } from '../api/hooks'
 import { NavLink, Outlet } from 'react-router'
 
 const NAV = [
@@ -24,6 +25,7 @@ export function Logo() {
 }
 
 export function Layout() {
+  const editError = useTaskEditError()
   return (
     <div className="min-h-dvh md:pl-52">
       <nav
@@ -55,6 +57,14 @@ export function Layout() {
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-16">
         <Outlet />
       </main>
+      {editError && (
+        <p
+          role="alert"
+          className="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md rounded-lg border border-line bg-surface px-4 py-3 text-sm shadow-lg md:bottom-6"
+        >
+          <strong className="font-medium">That change wasn’t saved.</strong> {editError.message}
+        </p>
+      )}
     </div>
   )
 }
