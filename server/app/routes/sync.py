@@ -11,7 +11,9 @@ from ..sync import refresh_catalog, run_sync
 router = APIRouter(prefix="/api")
 
 
-@router.api_route("/sync", methods=["GET", "POST"], dependencies=[Depends(require_auth_or_cron)])
+# GET as well as POST: Vercel Cron sends GET. Separate decorators keep OpenAPI operation ids unique.
+@router.get("/sync", dependencies=[Depends(require_auth_or_cron)])
+@router.post("/sync", dependencies=[Depends(require_auth_or_cron)])
 def sync_now(session: Session = Depends(get_session), client=Depends(get_leetcode),
              now=Depends(get_now)) -> SyncRun:
     return run_sync(session, client, now)
