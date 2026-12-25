@@ -4,6 +4,8 @@ from .routes import auth as auth_routes
 from .routes import plans as plans_routes
 from .routes import settings as settings_routes
 from .routes import sync as sync_routes
+from .routes import tasks as tasks_routes
+from .routes import today as today_routes
 
 
 def create_app() -> FastAPI:
@@ -17,6 +19,8 @@ def create_app() -> FastAPI:
     app.include_router(settings_routes.router)
     app.include_router(sync_routes.router)
     app.include_router(plans_routes.router)
+    app.include_router(tasks_routes.router)
+    app.include_router(today_routes.router)
     return app
 
 
