@@ -1,4 +1,4 @@
-import { ArrowUpRight, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Link } from 'react-router'
 import { useNext, useSettings, useSync, useToday } from '../api/hooks'
 import type { SyncRun, Today as TodayData } from '../api/types'
@@ -119,10 +119,7 @@ function NextPicks() {
         {next.data?.map((p) => (
           <li key={p.slug}>
             <a href={p.url} target="_blank" rel="noreferrer" className="group block">
-              <span className="font-medium group-hover:underline">
-                {p.title}
-                <ArrowUpRight aria-hidden className="ml-0.5 inline size-3.5 text-muted" />
-              </span>
+              <span className="font-medium group-hover:underline">{p.title}</span>
               <span className="block text-sm text-muted">
                 {p.difficulty}. {p.reason}
               </span>

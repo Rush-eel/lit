@@ -73,3 +73,15 @@ def test_two_focus_topics_split_budget():
 def test_excluded_refs_not_replanned():
     _, drafts = coding_drafts(make_snapshot(), 450, {"a2"}, "phase2", include_practice=False)
     assert "a2" not in {d.ref for d in drafts}
+
+
+def test_short_week_drops_timed_set_so_problems_fit():
+    _, drafts = coding_drafts(make_snapshot(), 115, set(), "phase1", include_practice=True)
+    assert PRACTICE_REF not in {d.ref for d in drafts}
+    assert any(d.kind == "lc_problem" for d in drafts)
+
+
+def test_tiny_budget_goes_to_one_topic():
+    snap = make_snapshot(tag_solved={"array": 4})
+    focus, drafts = coding_drafts(snap, 30, set(), "phase2", include_practice=False)
+    assert len(focus) == 1 and len(drafts) == 1

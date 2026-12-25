@@ -41,6 +41,10 @@ export function IconButton({
 export const inputClass =
   'min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-base sm:text-sm placeholder:text-muted'
 
+/** For <select>: sized to its content, with a properly inset arrow. */
+export const selectClass =
+  'select-arrow min-h-10 rounded-lg border border-line bg-surface pr-8 pl-3 text-base sm:text-sm'
+
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-xl border border-line bg-surface ${className}`}>{children}</section>
 }

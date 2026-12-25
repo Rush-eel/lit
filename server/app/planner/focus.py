@@ -62,9 +62,9 @@ class ScoredTopic:
     reason: str
 
 
-def _recency(days: int | None) -> str:
-    if days is None:
-        return "not practiced yet"
+def _recency(days: int | None, solved: int) -> str:
+    if days is None:  # LeetCode only dates the ~20 latest solves
+        return "not practiced recently" if solved else "not practiced yet"
     if days <= 0:
         return "practiced today"
     return f"last practiced {days} day{'s' if days != 1 else ''} ago"
@@ -81,7 +81,7 @@ def rank_coding_topics(snap: Snapshot) -> list[ScoredTopic]:
         days = None if last is None else (snap.today - last.date()).days
         staleness = 1.0 if days is None else min(max(days, 0) / STALE_DAYS, 1.0)
         reason = (f"{topic.name}: {solved}/{topic.target_solved} target solved · "
-                  f"contest weight {topic.importance}/5 · {_recency(days)}")
+                  f"contest weight {topic.importance}/5 · {_recency(days, solved)}")
         scored.append(ScoredTopic(topic, topic.importance * weakness + staleness, solved, reason))
     return sorted(scored, key=lambda s: (-s.score, s.topic.order))
 

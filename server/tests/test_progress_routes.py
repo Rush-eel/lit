@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from app.content import get_content
+from app.leetcode import LeetCodeError
 from app.models import ActivityDay, Solve, SyncRun, TopicStat
 from tests.factories import seed_problems, seed_settings
 
@@ -82,3 +83,11 @@ def test_solve_import(auth_client):
     resp = auth_client.post("/api/solves/import", json={"lines": [
         "two-sum", "https://leetcode.com/problems/house-robber/", "zzz-not-real"]})
     assert resp.json() == {"imported": ["two-sum", "house-robber"], "unknown": ["zzz-not-real"]}
+
+
+def test_solve_import_reports_leetcode_outage(auth_client, fake_lc, monkeypatch):
+    def down(slug):
+        raise LeetCodeError("boom")
+    monkeypatch.setattr(fake_lc, "get_question", down)
+    resp = auth_client.post("/api/solves/import", json={"lines": ["zzz-not-cached"]})
+    assert resp.status_code == 502 and resp.json()["detail"] == "Could not reach LeetCode"

@@ -93,3 +93,8 @@ def test_cross_track_prereq_and_missing_list():
     assert missing_prereqs(snap, s1) == ["p2"]
     unlocked = make_snapshot(resources_done=frozenset({"r1", "r2", "r3"}))
     assert [t.id for t, _ in quant_topic_queue(unlocked, "stats_linalg_ml")] == ["s1"]
+
+
+def test_undated_solves_are_not_called_unpracticed():
+    ranked = rank_coding_topics(make_snapshot(tag_solved={"array": 3}))
+    assert ranked[0].reason.endswith("3/10 target solved · contest weight 3/5 · not practiced recently")

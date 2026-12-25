@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useCreateTask } from '../api/hooks'
 import type { TrackId } from '../api/types'
 import { TRACK_IDS, TRACKS } from '../lib/tracks'
-import { Button, ErrorNote, inputClass } from './ui'
+import { Button, ErrorNote, inputClass, selectClass } from './ui'
 
 export function AddTask({ date }: { date: string }) {
   const create = useCreateTask()
@@ -29,13 +29,13 @@ export function AddTask({ date }: { date: string }) {
           maxLength={200}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className={`${inputClass} min-w-48 flex-1`}
+          className={`${inputClass} basis-full sm:flex-1 sm:basis-48`}
         />
         <select
           aria-label="Track"
           value={track}
           onChange={(e) => setTrack(e.target.value as TrackId | '')}
-          className={`${inputClass} w-auto!`}
+          className={`${selectClass} flex-1 sm:flex-none`}
         >
           <option value="">Personal</option>
           {TRACK_IDS.map((id) => (
@@ -48,7 +48,7 @@ export function AddTask({ date }: { date: string }) {
           aria-label="Time estimate"
           value={minutes}
           onChange={(e) => setMinutes(Number(e.target.value))}
-          className={`${inputClass} w-auto!`}
+          className={`${selectClass} flex-1 sm:flex-none`}
         >
           {[15, 30, 45, 60, 90, 120].map((m) => (
             <option key={m} value={m}>

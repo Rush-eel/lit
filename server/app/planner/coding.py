@@ -4,6 +4,7 @@ from .types import DIFFICULTIES, EST_MINUTES, Draft, FocusTopic, ProblemInfo, Sn
 
 PRACTICE_REF = "timed-set"
 PRACTICE_MINUTES = 90
+MIN_PROBLEM_MINUTES = 60  # a short week skips the timed set unless this much is left for problems
 PRACTICE_TITLE = "Timed set: 3 problems in 90 min (LeetCode virtual contest)"
 REVIEW_AGE_DAYS = 21
 PRACTICE_PHASES = ("phase1", "contest_final")
@@ -107,7 +108,8 @@ def coding_drafts(snap: Snapshot, budget: float, excluded: set[str], phase: str,
     drafts: list[Draft] = []
     excluded = set(excluded)
     remaining = budget
-    if include_practice and phase in PRACTICE_PHASES and remaining >= PRACTICE_MINUTES:
+    if include_practice and phase in PRACTICE_PHASES \
+            and remaining >= PRACTICE_MINUTES + MIN_PROBLEM_MINUTES:
         drafts.append(practice_draft())
         remaining -= PRACTICE_MINUTES
 
@@ -118,6 +120,8 @@ def coding_drafts(snap: Snapshot, budget: float, excluded: set[str], phase: str,
     excluded |= {d.ref for d in reviews if d.ref}
 
     chosen = [st for st in ranked if any(candidate_queues(snap, st.topic, excluded).values())][:2]
+    if remaining < 2 * EST_MINUTES["Easy"]:
+        chosen = chosen[:1]  # too little time to split: one problem beats none
     focus: list[FocusTopic] = []
     per_topic = remaining / len(chosen) if chosen else 0
     for st in chosen:
