@@ -1,9 +1,9 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from sqlmodel import select
 
-from app.content import get_content
-from app.models import Plan, Task, TopicStat
+from app.content import get_content, split_ref
+from app.models import Plan, Problem, Task, TopicStat
 from app.services.plans import get_or_create_plan, regenerate_plan, week_tasks
 from app.services.snapshot import build_snapshot
 from tests.factories import MON, WED, seed_problems, seed_settings
@@ -119,6 +119,33 @@ def test_planning_ahead_leaves_this_week_alone(session):
     assert before and {(t.id, t.date) for t in _todo(session, this)} == before
     planned = {t.ref for t in _todo(session, this)} - {"timed-set"}
     assert not planned & {t.ref for t in _todo(session, ahead)}  # nothing planned twice
+
+
+def _once_only(session, plan):
+    """The plan's open refs, minus work that is meant to come back every week."""
+    refs = {t.ref for t in _todo(session, plan) if t.ref} - {"timed-set"}
+    return {r for r in refs if not (
+        (res := get_content().resource(split_ref(r)[0])) and res.repeat)}
+
+
+def test_no_week_ahead_repeats_another(session):
+    seed_settings(session)
+    for i in range(80):
+        session.add(Problem(slug=f"p{i}", title=f"P{i}", difficulty="Easy",
+                            tags=["array", "hash-table"], ac_rate=50.0))
+    session.commit()
+    plans = [make(session, week=MON + timedelta(days=7 * i)) for i in range(5)]
+    seen: set[str] = set()
+    for plan in plans:
+        refs = _once_only(session, plan)
+        assert refs and not refs & seen
+        seen |= refs
+
+    # Rebuilding this week must not take what later weeks already hold.
+    regenerate_plan(session, get_content(), MON, WED, NOW)
+    later = set().union(*(_once_only(session, p) for p in plans[1:]))
+    this = _once_only(session, plans[0])
+    assert this and not this & later
 
 
 def test_plan_made_ahead_carries_over_once_when_its_week_starts(session):

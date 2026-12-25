@@ -1,9 +1,10 @@
 from datetime import date, datetime, timedelta
 
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from ..content import Content
+from ..content import Content, split_ref
 from ..models import Plan, Task
 from ..planner import ExistingTask, WeeklyPlan, generate_plan, phase_for
 from ..planner.schedule import study_dates
@@ -80,16 +81,29 @@ def _carry_over(session: Session, plan: Plan, today: date) -> None:
     session.flush()
 
 
-def _open_refs(session: Session, before: date) -> frozenset[str]:
-    """Refs still to do in the week before `before`, so planning ahead doesn't repeat them."""
-    return frozenset(t.ref for t in week_tasks(session, before - timedelta(days=7))
-                     if t.ref and t.status == "todo")
+def _planned_elsewhere(session: Session, content: Content, week_start: date,
+                       today: date) -> frozenset[str]:
+    """Refs still to do in other weeks from this one on, so no week repeats another's work.
+
+    Repeating resources and the weekly timed set are meant to come back, so they don't count.
+    """
+    end = week_start + timedelta(days=7)
+    refs = session.exec(
+        select(Task.ref).where(Task.date >= week_start_of(today), Task.status == "todo",
+                               Task.ref.is_not(None), or_(Task.date < week_start, Task.date >= end))
+    ).all()
+
+    def repeats(ref: str) -> bool:
+        resource = content.resource(split_ref(ref)[0])
+        return resource is not None and resource.repeat
+
+    return frozenset(r for r in refs if not repeats(r))
 
 
 def _generate(session: Session, content: Content, plan: Plan, today: date, now: datetime) -> None:
-    ahead = _open_refs(session, plan.week_start) if plan.week_start > today else frozenset()
+    elsewhere = _planned_elsewhere(session, content, plan.week_start, today)
     weekly = generate_plan(build_snapshot(session, content, today), plan.week_start,
-                           _existing(session, plan.week_start), ahead)
+                           _existing(session, plan.week_start), elsewhere)
     _persist(session, plan, weekly, now)
 
 
