@@ -90,7 +90,7 @@ export function Today() {
             <Ahead tasks={ahead} />
           </Fold>
         )}
-        {connected && now && <PickFold />}
+        {connected && now && <PickFold skip={tasks.map((t) => t.ref)} />}
         <Fold title="Add a task">
           <div className="px-4 pb-4 md:px-8">
             <AddTask date={d.date} />
@@ -197,18 +197,19 @@ function AllDone({ any }: { any: boolean }) {
   )
 }
 
-/** Other problems worth doing, fetched only when opened. */
-function PickFold() {
+/** Problems worth doing that aren't on today's list (`skip`), fetched only when opened. */
+function PickFold({ skip }: { skip: (string | null)[] }) {
   const [open, setOpen] = useState(false)
   const next = useNext(open)
+  const picks = next.data?.filter((p) => !skip.includes(p.slug))
   return (
     <Fold title="Do a different problem" onToggle={setOpen}>
       <div className="px-4 pb-4 md:px-8">
         {next.isError && <ErrorNote error={next.error} retry={() => next.refetch()} />}
         {next.isPending && <p className="text-sm text-muted">Finding some…</p>}
-        {next.data?.length === 0 && <p className="text-sm text-muted">No picks yet. Sync LeetCode first.</p>}
+        {picks?.length === 0 && <p className="text-sm text-muted">Nothing beyond today’s list yet.</p>}
         <ul className="grid gap-x-8 gap-y-2 md:grid-cols-3">
-          {next.data?.map((p) => (
+          {picks?.map((p) => (
             <li key={p.slug} className="text-sm">
               <a href={p.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
                 {p.title} <ExternalLink aria-hidden className="inline size-3 text-muted" />
