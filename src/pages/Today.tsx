@@ -103,7 +103,7 @@ export function Today() {
       )}
       <div className={`ruled ${rest.length > 0 ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
         <section className="flex flex-col justify-center px-4 py-6 md:px-8 md:py-8">
-          {!connected && !now ? <Setup /> : now ? (
+          {!connected && !tasks.length ? <Setup /> : now ? (
             <>
               <UpNext key={now.id} task={now} />
               {canShorten && (
