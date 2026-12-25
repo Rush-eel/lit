@@ -218,7 +218,7 @@ function Grid({
                 {dayNum}
               </span>
               {note && (
-                <span className={`min-w-0 truncate text-[11px] text-muted sm:text-xs ${isToday ? 'max-xl:hidden' : ''}`}>
+                <span className={`min-w-0 truncate text-[11px] text-muted sm:text-xs ${isToday ? 'max-2xl:hidden' : ''}`}>
                   {note}
                 </span>
               )}
@@ -296,6 +296,7 @@ function WeeksAhead({
 }) {
   const days = Array.from({ length: (WEEKS_SHOWN - 1) * 7 }, (_, i) => addDays(thisWeek, 7 + i))
   const weeks = tasks ? weeksOf(days, tasks) : []
+  const unplanned = weeks.filter((w) => !isPlanned(w.tasks)).map((w) => w.monday)
   return (
     <section aria-labelledby="ahead-title">
       <SectionTitle>
@@ -327,12 +328,17 @@ function WeeksAhead({
                   {planned && minutes > 0 && (
                     <span className="ml-auto text-xs text-muted tabular-nums">{formatMinutes(minutes)}</span>
                   )}
-                  {!planned && connected && <PlanWeekButton monday={w.monday} className="ml-auto" />}
+                  {!planned && connected && <PlanWeekButton mondays={[w.monday]} className="ml-auto" />}
                 </div>
                 {planned && <TimeBar tasks={shown} className="mt-1.5 h-1.5" />}
               </li>
             )
           })}
+          {connected && unplanned.length > 1 && (
+            <li className="px-4 py-2 md:px-5">
+              <PlanWeekButton mondays={unplanned} label={`Plan all ${unplanned.length} weeks`} />
+            </li>
+          )}
         </ul>
       )}
       {contest && (

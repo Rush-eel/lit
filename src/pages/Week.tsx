@@ -144,7 +144,7 @@ function WeekView({
               ? 'lit plans a week when it starts, from your progress by then. You can also plan it now.'
               : 'This week has no plan. Plans are made from the week they start.'}
           </p>
-          {future && <PlanWeekButton monday={monday} label="Plan this week now" />}
+          {future && <PlanWeekButton mondays={[monday]} label="Plan this week now" />}
         </div>
       )}
       {future && plan && (
@@ -243,12 +243,12 @@ function FocusList({ focus }: { focus: Focus[] }) {
         {focus.map((f) => {
           const { name, detail } = splitReason(f.reason)
           return (
-            <li key={`${f.track}-${f.topic_id}`} className="flex min-w-0 flex-1 basis-52 gap-2 bg-surface px-4 py-2.5 md:px-5">
+            <li key={`${f.track}-${f.topic_id}`} className="flex min-w-0 flex-1 basis-40 gap-2 bg-surface px-4 py-2.5 md:px-5">
               <TrackDot color={trackColor(f.track)} className="mt-[0.4rem] size-2 rounded-[2px]" />
               <div className="min-w-0">
                 <h3 className="text-sm leading-snug font-semibold">{name}</h3>
-                <p className="text-xs text-muted">
-                  {[trackName(f.track), detail.replaceAll(' · ', ', ')].filter(Boolean).join(', ')}
+                <p className="text-xs text-muted" title={detail.replaceAll(' · ', ', ')}>
+                  {trackName(f.track)}
                 </p>
               </div>
             </li>
@@ -328,7 +328,7 @@ function Preview({ monday, thisWeek, connected }: { monday: string; thisWeek: st
           {name}
         </Link>
         {name !== weekRange(monday, thisWeek.slice(0, 4)) && (
-          <span className="ml-2.5 font-sans text-sm tracking-normal text-muted">{weekRange(monday, thisWeek.slice(0, 4))}</span>
+          <span className="ml-2.5 inline-block font-sans text-sm whitespace-nowrap tracking-normal text-muted">{weekRange(monday, thisWeek.slice(0, 4))}</span>
         )}
       </SectionTitle>
       {query.isError ? (
@@ -344,7 +344,7 @@ function Preview({ monday, thisWeek, connected }: { monday: string; thisWeek: st
           {unplanned && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2 text-sm md:px-5">
               <span className="text-muted">Not planned yet</span>
-              <PlanWeekButton monday={monday} />
+              <PlanWeekButton mondays={[monday]} />
             </div>
           )}
           {(shown.length > 0 || !unplanned) && (
@@ -354,7 +354,7 @@ function Preview({ monday, thisWeek, connected }: { monday: string; thisWeek: st
                   const ts = byDate.get(d) ?? []
                   return (
                     <div key={d} className="min-w-0 space-y-0.5 bg-surface px-2 pt-1.5 pb-2">
-                      <p className="text-xs text-muted">{formatDate(d, { weekday: 'short', day: 'numeric' })}</p>
+                      <p className="text-xs text-muted">{formatDate(d, { weekday: 'short' })} {Number(d.slice(8))}</p>
                       {ts.slice(0, ts.length > 3 ? 2 : 3).map((t) => (
                         <TaskChip key={t.id} task={t} />
                       ))}
@@ -368,7 +368,7 @@ function Preview({ monday, thisWeek, connected }: { monday: string; thisWeek: st
                   .filter((d) => byDate.has(d))
                   .map((d) => (
                     <li key={d} className="flex gap-3 px-4 py-2 text-sm">
-                      <span className="w-14 shrink-0 text-muted">{formatDate(d, { weekday: 'short', day: 'numeric' })}</span>
+                      <span className="w-14 shrink-0 text-muted">{formatDate(d, { weekday: 'short' })} {Number(d.slice(8))}</span>
                       <ul className="min-w-0 space-y-0.5">
                         {(byDate.get(d) ?? []).map((t) => (
                           <li key={t.id} className={`flex items-baseline gap-2 ${t.status === 'done' ? 'text-muted line-through' : ''}`}>

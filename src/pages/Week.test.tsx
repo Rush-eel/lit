@@ -18,7 +18,7 @@ it('moves a task to another day without dragging, last in that day', async () =>
   expect(within(thursday).getByText('Binary Search (Easy)')).toBeInTheDocument()
   // The focus reason is split into a heading and its detail.
   expect(screen.getByRole('heading', { name: 'Binary search' })).toBeInTheDocument()
-  expect(screen.getByText('Coding, 1/15 target solved')).toBeInTheDocument()
+  expect(screen.getByTitle('1/15 target solved')).toBeInTheDocument()
 
   await userEvent.selectOptions(screen.getByLabelText('Move Binary Search (Easy) to'), '2026-12-26')
 

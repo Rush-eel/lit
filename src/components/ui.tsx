@@ -67,7 +67,7 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-line bg-sunken px-4 py-2 md:px-5">
       <h2 className="text-xl">{children}</h2>
-      {aside && <div className="text-sm text-muted">{aside}</div>}
+      {aside && <div className="shrink-0 text-sm text-muted">{aside}</div>}
     </div>
   )
 }

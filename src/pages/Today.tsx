@@ -152,7 +152,7 @@ function AllDone({ any }: { any: boolean }) {
     <>
       <h2 className="text-3xl md:text-4xl">{any ? 'That’s today done' : 'A free day'}</h2>
       <p className="mt-1.5 text-muted">
-        {any ? 'Rest up. The next stretch is planned already.' : 'Take it off, or get a little ahead.'}
+        {any ? 'Rest up. The dunes will be here tomorrow.' : 'Take it off, or get a little ahead.'}
       </p>
       <div className="mt-5">
         {!more && <Button onClick={() => setMore(true)}>Give me one more</Button>}

@@ -99,4 +99,9 @@ it('says which weeks ahead are not planned and plans one only when asked', async
   await userEvent.click(within(ahead).getByRole('button', { name: 'Plan this week, January 4' }))
   await waitFor(() => expect(plans()).toContain('/api/plans/2027-01-04'))
   expect(plans().filter((u) => u !== '/api/plans/2026-12-21')).toEqual(['/api/plans/2027-01-04'])
+
+  fetchMock.mockClear()
+  await userEvent.click(within(ahead).getByRole('button', { name: /^Plan all/ }))
+  await waitFor(() => expect(plans()).toContain('/api/plans/2027-01-18'))
+  expect(plans()).toContain('/api/plans/2027-01-11')
 })
