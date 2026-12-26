@@ -1,4 +1,4 @@
-import { ArrowRight, Lock, NotebookPen, Settings as Gear } from 'lucide-react'
+import { ArrowRight, GraduationCap, Lock, NotebookPen, Settings as Gear } from 'lucide-react'
 import { Link } from 'react-router'
 import { useJournal, usePlan, useProgress, useRecap, useSettings, useToday } from '../api/hooks'
 import type { Task, Today } from '../api/types'
@@ -12,6 +12,8 @@ import { plural, recapWeek } from '../lib/journey'
 import { readBest } from '../lib/sprint'
 import { byOrder, challengeNeeds, challengeOpen, totals } from '../lib/tasks'
 import { trackColor, trackName } from '../lib/tracks'
+import { useSat } from '../sat/api'
+import { daysTo } from '../sat/lib'
 
 /** Where the app opens: how it's going, what's next, and what finishing today unlocks. */
 export function Home() {
@@ -69,6 +71,7 @@ export function Home() {
       </div>
       <RecapRow today={d.date} />
       <JournalRow />
+      <SatRow />
       <Stats
         label="At a glance"
         items={[
@@ -175,6 +178,24 @@ function JournalRow() {
       <NotebookPen aria-hidden className="size-4 text-muted" />
       Journal
       {due > 0 && <span className="font-normal">{plural(due, 'problem')} due for review</span>}
+      <ArrowRight aria-hidden className="ml-auto size-4" />
+    </Link>
+  )
+}
+
+/** The way into the SAT section, until the test is over. */
+function SatRow() {
+  const sat = useSat().data
+  const days = sat ? daysTo(sat.today, sat.test_date) : 0
+  if (days < 0) return null
+  return (
+    <Link
+      to="/sat"
+      className="flex min-h-12 items-center gap-2 border-b border-line bg-surface px-4 text-sm font-medium hover:bg-sunken md:px-8"
+    >
+      <GraduationCap aria-hidden className="size-4 text-muted" />
+      SAT
+      {sat && <span className="font-normal">{days ? `${plural(days, 'day')} to go` : 'Today'}</span>}
       <ArrowRight aria-hidden className="ml-auto size-4" />
     </Link>
   )

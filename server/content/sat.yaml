@@ -1,0 +1,263 @@
+# The SAT section: its own plan, separate from the coding and quant syllabus.
+# Remove it after the test by deleting this file, app/services/sat.py, app/routes/sat.py and src/sat/.
+test_date: 2027-03-06
+register_by: 2027-02-19
+goal: {rw: 740, math: 800}
+
+skills:
+  math: [Algebra, Advanced math, Problem solving and data, Geometry and trigonometry]
+  rw: [Central ideas and details, Command of evidence, Inferences, Words in context, Text structure and purpose, Cross-text connections, Rhetorical synthesis, Transitions, Boundaries, 'Form, structure and sense']
+
+weeks:
+  - {start: 2026-12-21, focus: "Set up"}
+  - {start: 2026-12-28, focus: "Desmos and punctuation"}
+  - {start: 2027-01-04, focus: "Functions and grammar"}
+  - {start: 2027-01-11, focus: "Lines, systems and hard reading"}
+  - {start: 2027-01-18, focus: "Quadratics and evidence"}
+  - {start: 2027-01-25, focus: "Exponentials and transitions"}
+  - {start: 2027-02-01, focus: "Triangles, circles and main ideas"}
+  - {start: 2027-02-08, focus: "Area, rates and inferences"}
+  - {start: 2027-02-15, focus: "Statistics and everything you missed"}
+  - {start: 2027-02-22, focus: "Hard questions, timed"}
+  - {start: 2027-03-01, focus: "Light week, then the test"}
+
+# section: math, rw or both. group links to that part of the Bedrock 125.
+tasks:
+  - {id: "2026-12-26", date: 2026-12-26, section: both, minutes: 6, title: "Watch 3 SAT study mistakes that keep you stuck", url: "https://www.youtube.com/watch?v=v88UhSJuK7w"}
+  - {id: "2026-12-26-2", date: 2026-12-26, section: math, minutes: 5, title: "Make a free Bedrock account", url: "https://www.bedrockprep.com/problems", note: "The Bedrock 125 and one practice test are free."}
+  - {id: "2026-12-27", date: 2026-12-27, section: both, minutes: 10, title: "Check that you’re registered for March 6", url: "https://satsuite.collegeboard.org/dates/march-6-2027-sat-test-date", note: "Registration closes February 19."}
+  - {id: "2026-12-27-2", date: 2026-12-27, section: both, minutes: 15, title: "Add your December score and read the report", url: "https://satsuite.collegeboard.org/scores", note: "Add it on the Tests page. Note the weakest skills in each section and start there when a task says weakest."}
+  - {id: "2026-12-28", date: 2026-12-28, section: math, minutes: 60, title: "Desmos guide, first half", url: "https://www.youtube.com/watch?v=e-O4nwVHQ-Y", note: "Stop at 56 minutes. Do each example in Desmos yourself."}
+  - {id: "2026-12-29", date: 2026-12-29, section: rw, minutes: 50, title: "Punctuation guide, first half", url: "https://www.youtube.com/watch?v=WL61t23IOyE", note: "Stop at 48 minutes."}
+  - {id: "2026-12-30", date: 2026-12-30, section: math, minutes: 60, title: "Desmos guide, second half", url: "https://www.youtube.com/watch?v=e-O4nwVHQ-Y", note: "Start at 56 minutes."}
+  - {id: "2026-12-31", date: 2026-12-31, section: rw, minutes: 50, title: "Punctuation guide, second half", url: "https://www.youtube.com/watch?v=WL61t23IOyE", note: "Start at 48 minutes."}
+  - {id: "2027-01-02", date: 2027-01-02, section: both, minutes: 150, title: "First full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-01-03", date: 2027-01-03, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-01-04", date: 2027-01-04, section: math, minutes: 40, title: "Bedrock: functions", page: "functions"}
+  - {id: "2027-01-05", date: 2027-01-05, section: rw, minutes: 30, title: "Must-know grammar patterns", url: "https://www.youtube.com/watch?v=hSCNS0PJnZg"}
+  - {id: "2027-01-06", date: 2027-01-06, section: math, minutes: 40, title: "Bedrock: algebra with Desmos", page: "desmos"}
+  - {id: "2027-01-07", date: 2027-01-07, section: rw, minutes: 50, title: "Verb questions made easy", url: "https://www.youtube.com/watch?v=-qK1rXOFFVI"}
+  - {id: "2027-01-09", date: 2027-01-09, section: math, minutes: 50, title: "No more silly mistakes, then 22 hard questions in 35 minutes", url: "https://www.youtube.com/watch?v=ZYBc-Zvp_tI", note: "The video is 12 minutes. Take the questions from the question bank, all Hard."}
+  - {id: "2027-01-10", date: 2027-01-10, section: both, minutes: 30, title: "Redo the mistakes that are due", page: "mistakes"}
+  - {id: "2027-01-11", date: 2027-01-11, section: math, minutes: 45, title: "Bedrock: systems and inequalities", page: "systems"}
+  - {id: "2027-01-12", date: 2027-01-12, section: rw, minutes: 35, title: "20 hard grammar questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "In the question bank, pick Boundaries and Form, Structure, and Sense, both Hard."}
+  - {id: "2027-01-13", date: 2027-01-13, section: math, minutes: 40, title: "Bedrock: linear functions", page: "linear"}
+  - {id: "2027-01-14", date: 2027-01-14, section: rw, minutes: 30, title: "How to solve hard reading questions", url: "https://www.youtube.com/watch?v=dUl1Hmgx-NE"}
+  - {id: "2027-01-16", date: 2027-01-16, section: both, minutes: 150, title: "Second full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-01-17", date: 2027-01-17, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-01-18", date: 2027-01-18, section: math, minutes: 50, title: "Bedrock: quadratics, first ten", page: "quadratics", note: "From Factoring to Two quadratics with no solution."}
+  - {id: "2027-01-19", date: 2027-01-19, section: rw, minutes: 35, title: "15 hard command of evidence questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Say what the answer has to prove before you read the choices."}
+  - {id: "2027-01-20", date: 2027-01-20, section: math, minutes: 50, title: "Bedrock: quadratics, last ten", page: "quadratics", note: "From Sum of quadratic solutions to Rational functions."}
+  - {id: "2027-01-21", date: 2027-01-21, section: rw, minutes: 30, title: "Vocab strategy, then 10 words in context questions", url: "https://www.youtube.com/watch?v=-9z5qNcm3ck", note: "The video is 12 minutes. Take the questions from the question bank."}
+  - {id: "2027-01-23", date: 2027-01-23, section: math, minutes: 45, title: "Timed: 22 hard questions in 35 minutes", url: "https://mypractice.collegeboard.org/questionbank/search", note: "The length of a real module. Finish early and check your answers."}
+  - {id: "2027-01-24", date: 2027-01-24, section: both, minutes: 30, title: "Redo the mistakes that are due", page: "mistakes"}
+  - {id: "2027-01-25", date: 2027-01-25, section: math, minutes: 50, title: "Bedrock: percentages and exponential growth", page: "exponential"}
+  - {id: "2027-01-26", date: 2027-01-26, section: rw, minutes: 35, title: "Transitions, then 10 hard questions", url: "https://www.youtube.com/watch?v=BhDFdrPA368", note: "The video is 20 minutes. Take the questions from the question bank."}
+  - {id: "2027-01-27", date: 2027-01-27, section: math, minutes: 40, title: "Bedrock: angles and triangles, first eight", page: "triangles", note: "From Angle properties to Cofunction identity, geometrically."}
+  - {id: "2027-01-28", date: 2027-01-28, section: rw, minutes: 30, title: "15 hard rhetorical synthesis questions", url: "https://mypractice.collegeboard.org/questionbank/search"}
+  - {id: "2027-01-30", date: 2027-01-30, section: both, minutes: 150, title: "Third full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-01-31", date: 2027-01-31, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-02-01", date: 2027-02-01, section: math, minutes: 40, title: "Bedrock: angles and triangles, last eight", page: "triangles", note: "From Cofunction identity, algebraically to Equilateral triangles."}
+  - {id: "2027-02-02", date: 2027-02-02, section: rw, minutes: 30, title: "Improve your reading", url: "https://www.youtube.com/watch?v=NBECQxDBQQs"}
+  - {id: "2027-02-03", date: 2027-02-03, section: math, minutes: 45, title: "Bedrock: circles", page: "circles"}
+  - {id: "2027-02-04", date: 2027-02-04, section: rw, minutes: 35, title: "15 main idea and text structure questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Pick Central Ideas and Details, then Text Structure and Purpose."}
+  - {id: "2027-02-06", date: 2027-02-06, section: math, minutes: 80, title: "Bedrock’s free practice test", url: "https://www.bedrockprep.com/practice-tests", note: "Math only."}
+  - {id: "2027-02-07", date: 2027-02-07, section: both, minutes: 30, title: "Redo the mistakes that are due", page: "mistakes"}
+  - {id: "2027-02-08", date: 2027-02-08, section: math, minutes: 50, title: "Bedrock: area and volume", page: "area"}
+  - {id: "2027-02-09", date: 2027-02-09, section: rw, minutes: 35, title: "15 hard inference questions", url: "https://mypractice.collegeboard.org/questionbank/search"}
+  - {id: "2027-02-10", date: 2027-02-10, section: math, minutes: 40, title: "Bedrock: rates and units", page: "rates"}
+  - {id: "2027-02-11", date: 2027-02-11, section: rw, minutes: 35, title: "15 cross-text and data evidence questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Pick Cross-Text Connections, then the Command of Evidence questions with a graph or table."}
+  - {id: "2027-02-13", date: 2027-02-13, section: both, minutes: 150, title: "Fourth full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-02-14", date: 2027-02-14, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-02-15", date: 2027-02-15, section: math, minutes: 50, title: "Bedrock: statistics", page: "statistics"}
+  - {id: "2027-02-16", date: 2027-02-16, section: rw, minutes: 40, title: "Timed: 27 mixed questions in 32 minutes", url: "https://mypractice.collegeboard.org/questionbank/search", note: "The length of a real module."}
+  - {id: "2027-02-17", date: 2027-02-17, section: math, minutes: 45, title: "Bedrock: retry every type you missed", page: "missed"}
+  - {id: "2027-02-18", date: 2027-02-18, section: rw, minutes: 35, title: "20 questions on your weakest skill", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Your mistakes page shows which one."}
+  - {id: "2027-02-20", date: 2027-02-20, section: both, minutes: 150, title: "Fifth full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-02-21", date: 2027-02-21, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-02-22", date: 2027-02-22, section: math, minutes: 45, title: "20 hard advanced math questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "In the question bank, pick Advanced Math and Hard."}
+  - {id: "2027-02-23", date: 2027-02-23, section: rw, minutes: 40, title: "Timed: 27 hard questions in 32 minutes", url: "https://mypractice.collegeboard.org/questionbank/search", note: "The length of a real module."}
+  - {id: "2027-02-24", date: 2027-02-24, section: math, minutes: 45, title: "20 hard geometry, trig and data questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "In the question bank, pick Geometry and Trigonometry, then Problem-Solving and Data Analysis, both Hard."}
+  - {id: "2027-02-25", date: 2027-02-25, section: rw, minutes: 35, title: "20 questions on your weakest skill", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Your mistakes page shows which one."}
+  - {id: "2027-02-27", date: 2027-02-27, section: both, minutes: 150, title: "Last full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
+  - {id: "2027-02-28", date: 2027-02-28, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
+  - {id: "2027-03-01", date: 2027-03-01, section: math, minutes: 35, title: "Bedrock: retry what is still missed", page: "missed"}
+  - {id: "2027-03-02", date: 2027-03-02, section: rw, minutes: 25, title: "15 mixed questions, no timer", url: "https://mypractice.collegeboard.org/questionbank/search"}
+  - {id: "2027-03-03", date: 2027-03-03, section: math, minutes: 25, title: "Go over your best Desmos moves", url: "https://www.youtube.com/watch?v=e-O4nwVHQ-Y", note: "Regressions, sliders, systems and intercepts, from memory first."}
+  - {id: "2027-03-04", date: 2027-03-04, section: both, minutes: 30, title: "Reread your mistakes", page: "mistakes"}
+  - {id: "2027-03-05", date: 2027-03-05, section: both, minutes: 15, title: "Pack your bag and take the night off", note: "Charged device with Bluebook set up, charger, ID and admission ticket."}
+  - {id: "2027-03-06", date: 2027-03-06, section: both, minutes: 180, title: "Take the SAT", note: "Arrive by 7:45 in the morning."}
+
+# The Bedrock 125: one problem per type. Each id ends its link, bedrockprep.com/problems/p_<id>.
+groups:
+  - id: functions
+    name: "Functions"
+    problems:
+      - {id: "y7ngd621", level: Easy, name: "Plugging into a function"}
+      - {id: "zvgz8tgf", level: Easy, name: "Intercepts of a function"}
+      - {id: "pq39xxca", level: Easy, name: "Solving for x given y"}
+      - {id: "2r2t4chl", level: Easy, name: "Table regressions"}
+      - {id: "awjvaq9v", level: Medium, name: "Function transformations"}
+      - {id: "xkm6flae", level: Medium, name: "Stretched and compressed functions"}
+      - {id: "sfcbdayt", level: Hard, name: "Custom regressions"}
+      - {id: "sjcgpu26", level: Hard, name: "Radical models"}
+  - id: systems
+    name: "Systems and inequalities"
+    problems:
+      - {id: "stzryb4d", level: Easy, name: "System of equations"}
+      - {id: "3oghdmws", level: Hard, name: "Algebraic systems of equations"}
+      - {id: "ikn6o792", level: Medium, name: "Lines in terms of real numbers"}
+      - {id: "fm65nox6", level: Medium, name: "English to math"}
+      - {id: "hnyvb0kp", level: Medium, name: "Inequalities"}
+      - {id: "zvipno4k", level: Medium, name: "Consecutive odd and even integers"}
+      - {id: "fz3j54o6", level: Medium, name: "Inequalities graphically"}
+      - {id: "vheazeoq", level: Hard, name: "Systems of inequalities"}
+      - {id: "ydlb484q", level: Hard, name: "System of 1 equation and 1 inequality"}
+  - id: desmos
+    name: "Algebra with Desmos"
+    problems:
+      - {id: "a4vo3fxo", level: Easy, name: "Single variable equations"}
+      - {id: "i6cux8o5", level: Medium, name: "Single variable equations with a constant"}
+      - {id: "sv3uaqau", level: Hard, name: "Rearranging terms"}
+      - {id: "19x17fhd", level: Easy, name: "Simple equivalent expressions"}
+      - {id: "4llb5z9w", level: Easy, name: "Exotic equivalent expressions"}
+      - {id: "jjr9io56", level: Hard, name: "One variable in disguise"}
+      - {id: "b5zk0b5u", level: Easy, name: "Number of solutions"}
+      - {id: "rwnbq7yc", level: Medium, name: "Equivalent for all x"}
+  - id: linear
+    name: "Linear functions"
+    problems:
+      - {id: "jezcrrgc", level: Medium, name: "Slope"}
+      - {id: "93n00eo9", level: Medium, name: "Linear functions"}
+      - {id: "mkz1snys", level: Easy, name: "Linear word problems"}
+      - {id: "1lhant8w", level: Medium, name: "Interpreting the y-intercept"}
+      - {id: "p0cdluhr", level: Easy, name: "Standard form equation"}
+      - {id: "hpaf1dn3", level: Medium, name: "Constants in linear functions"}
+      - {id: "d0kkdx9h", level: Hard, name: "Standard form, infinite solutions"}
+      - {id: "oso1gbgc", level: Medium, name: "Parallel lines"}
+      - {id: "2ybshqly", level: Hard, name: "Perpendicular lines"}
+  - id: exponential
+    name: "Percentages and exponential growth"
+    problems:
+      - {id: "mdr6rhnq", level: Easy, name: "Percentages"}
+      - {id: "3bky055s", level: Medium, name: "Reverse percentage"}
+      - {id: "pycdzhd4", level: Hard, name: "Hard percentages"}
+      - {id: "rtrep25a", level: Medium, name: "Exponent rules"}
+      - {id: "uvx9ronz", level: Medium, name: "Mixtures"}
+      - {id: "045a3gce", level: Easy, name: "Exponential vs linear growth"}
+      - {id: "4prfsnue", level: Medium, name: "Exponential function structure"}
+      - {id: "espssew9", level: Hard, name: "Shifting exponents"}
+      - {id: "c44ogr4l", level: Hard, name: "Function displays"}
+      - {id: "d2oe64c7", level: Medium, name: "Points on an exponential function"}
+      - {id: "1fm2dl0z", level: Hard, name: "Fractional exponents"}
+      - {id: "hchqxz33", level: Hard, name: "Exponential growth rate"}
+  - id: quadratics
+    name: "Quadratics and polynomials"
+    problems:
+      - {id: "zeo2icbd", level: Medium, name: "Factoring"}
+      - {id: "a20osm9q", level: Medium, name: "Integer factors"}
+      - {id: "tahvl5qt", level: Hard, name: "Evaluating all potential factors"}
+      - {id: "cb7ik563", level: Hard, name: "Two ways to factor"}
+      - {id: "0xme2ue6", level: Hard, name: "Factors of a quartic"}
+      - {id: "kqsi5fn2", level: Easy, name: "Number of solutions to a quadratic"}
+      - {id: "0zeijfs2", level: Medium, name: "Analyzing quadratic solutions"}
+      - {id: "v3re8aj3", level: Medium, name: "System of a quadratic and a horizontal line"}
+      - {id: "hwd3c4vd", level: Hard, name: "One real quadratic solution"}
+      - {id: "c07bxnm4", level: Hard, name: "Two quadratics with no solution"}
+      - {id: "swhb7ath", level: Medium, name: "Sum of quadratic solutions"}
+      - {id: "f0awifmr", level: Medium, name: "Product of quadratic solutions"}
+      - {id: "4xn8jmvn", level: Easy, name: "Interpreting quadratic functions"}
+      - {id: "ps8sglh4", level: Hard, name: "Quadratic applications"}
+      - {id: "wbsfrf26", level: Hard, name: "Factored form"}
+      - {id: "gz7zs02o", level: Hard, name: "Vertex form"}
+      - {id: "rvw1f37a", level: Hard, name: "Lowest possible sum"}
+      - {id: "pzhhoid9", level: Easy, name: "Polynomial solutions"}
+      - {id: "3bqj7wg9", level: Hard, name: "Polynomial functions"}
+      - {id: "l05qsgce", level: Medium, name: "Rational functions"}
+  - id: triangles
+    name: "Angles and triangles"
+    problems:
+      - {id: "qfog5xev", level: Medium, name: "Angle properties"}
+      - {id: "capditls", level: Hard, name: "Total interior angles"}
+      - {id: "5jnqn0rw", level: Easy, name: "Radians"}
+      - {id: "mx39iu1p", level: Hard, name: "Unit circle"}
+      - {id: "m1rbs5qd", level: Medium, name: "Triangle sides"}
+      - {id: "2y8sarr3", level: Easy, name: "Sine, cosine, tangent"}
+      - {id: "3c3x4by0", level: Easy, name: "Solving sin, cos and tan"}
+      - {id: "p56pb4lm", level: Hard, name: "Cofunction identity, geometrically"}
+      - {id: "8ly8ftow", level: Medium, name: "Cofunction identity, algebraically"}
+      - {id: "w91vpdo1", level: Easy, name: "Congruence"}
+      - {id: "el869ua3", level: Easy, name: "Similarity"}
+      - {id: "them9qci", level: Medium, name: "Proving similarity and congruence"}
+      - {id: "1o3wgto1", level: Hard, name: "Triangle in a triangle"}
+      - {id: "pt9m0h01", level: Hard, name: "Altitudes"}
+      - {id: "asw6esy4", level: Easy, name: "Isosceles triangles"}
+      - {id: "37odyjuc", level: Medium, name: "Equilateral triangles"}
+  - id: circles
+    name: "Circles"
+    problems:
+      - {id: "a55f8r2p", level: Easy, name: "Arc length"}
+      - {id: "wdo7ycjz", level: Medium, name: "Inscribed angle theorem"}
+      - {id: "7a3zxedl", level: Medium, name: "Line tangent to a circle"}
+      - {id: "u7gn9ubh", level: Hard, name: "Quadrilateral from tangent lines"}
+      - {id: "k581j57e", level: Medium, name: "Standard form of a circle"}
+      - {id: "g7lvkkiu", level: Medium, name: "Interpreting standard form of a circle"}
+      - {id: "za0glsqx", level: Medium, name: "General form of a circle"}
+      - {id: "3h457p8p", level: Hard, name: "Circle with constants"}
+      - {id: "e6euvqbs", level: Medium, name: "Making a circle"}
+  - id: area
+    name: "Area and volume"
+    problems:
+      - {id: "21jqre78", level: Easy, name: "Perimeter"}
+      - {id: "0s9gjvsf", level: Easy, name: "Area"}
+      - {id: "r9w0px7p", level: Medium, name: "Squares and circles"}
+      - {id: "185hoz5f", level: Hard, name: "Area from points"}
+      - {id: "8tslth44", level: Easy, name: "Volume"}
+      - {id: "4h2xj80k", level: Easy, name: "Density"}
+      - {id: "qxe7ize9", level: Medium, name: "Scaling figures"}
+      - {id: "0806tym6", level: Hard, name: "Prism surface area"}
+      - {id: "g48l7edp", level: Hard, name: "Similar 3D figures"}
+      - {id: "wx0t4ayp", level: Hard, name: "Sphere enclosures"}
+      - {id: "lkqcamoi", level: Hard, name: "Pyramids and surface area"}
+      - {id: "dj8bffi5", level: Hard, name: "Cones"}
+  - id: rates
+    name: "Rates and units"
+    problems:
+      - {id: "lmjfq1qz", level: Easy, name: "Rate of change"}
+      - {id: "y33zvvtj", level: Medium, name: "Ratios"}
+      - {id: "17dls4r5", level: Hard, name: "Fill x times"}
+      - {id: "74520b53", level: Easy, name: "Unit conversion"}
+      - {id: "l09j2ynl", level: Medium, name: "Square units"}
+      - {id: "2bxg2ey8", level: Hard, name: "Scaled figures"}
+      - {id: "37te1qdu", level: Hard, name: "Unit conversion with rates"}
+      - {id: "mbd71ktw", level: Hard, name: "Extracting key information"}
+  - id: statistics
+    name: "Statistics"
+    problems:
+      - {id: "ykjowkmw", level: Easy, name: "Reading a chart"}
+      - {id: "ysgoocze", level: Easy, name: "Interpreting graphs"}
+      - {id: "iyf279g4", level: Easy, name: "Scatterplots"}
+      - {id: "dqtvwbap", level: Medium, name: "Probability"}
+      - {id: "c0dsrwbg", level: Medium, name: "Conditional probability"}
+      - {id: "xz37n8l5", level: Hard, name: "Probability with percentages"}
+      - {id: "2zy4v8w0", level: Easy, name: "Mean, median, range"}
+      - {id: "xsfe9i8g", level: Medium, name: "Mean vs. median"}
+      - {id: "xkd6c1ko", level: Medium, name: "Mean analysis"}
+      - {id: "c28sb7be", level: Medium, name: "Standard deviation"}
+      - {id: "ejb2spp4", level: Medium, name: "Scaling data"}
+      - {id: "kvhenc2s", level: Easy, name: "Box plots"}
+      - {id: "43y393z1", level: Medium, name: "Sampling"}
+      - {id: "3o6nm74v", level: Medium, name: "Margin of error"}
+
+# Extra help, for when a topic won't stick.
+resources:
+  - {title: "All of geometry and trigonometry", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=u6LL3Pbo3HI", minutes: 163}
+  - {title: "All of problem solving and data analysis", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=rytygT3oFO4", minutes: 146}
+  - {title: "All of percentages", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=wThmYHwbOVo", minutes: 25}
+  - {title: "Unit circle questions", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=f315tX5MYYE", minutes: 16}
+  - {title: "Every hard math question, worked live", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=Kap5CP7QNhU"}
+  - {title: "Full Bedrock question bank", by: "Bedrock, some of it paid", section: math, url: "https://www.bedrockprep.com/question-bank"}
+  - {title: "Timed run of practice test 5, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=nfhUlWOGojI", minutes: 162}
+  - {title: "Timed run of practice test 6, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=1UGO6uXnbgk", minutes: 159}
+  - {title: "Timed run of practice test 8, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=H95GL5itxF8", minutes: 153}
+  - {title: "Official SAT practice", by: "Khan Academy", section: both, url: "https://www.khanacademy.org/digital-sat"}

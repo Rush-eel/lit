@@ -14,6 +14,11 @@ import { Roadmap } from './pages/Roadmap'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
 import { Week } from './pages/Week'
+import { SatMath } from './sat/SatMath'
+import { SatMistakes } from './sat/SatMistakes'
+import { SatPlan } from './sat/SatPlan'
+import { SatTests } from './sat/SatTests'
+import { SatToday } from './sat/SatToday'
 
 export function App() {
   const session = useSession()
@@ -39,6 +44,11 @@ export function App() {
           <Route path="journal/:slug" element={<JournalProblem />} />
           <Route path="recap/:monday" element={<Recap />} />
           <Route path="roadmap" element={<Roadmap />} />
+          <Route path="sat" element={<SatToday />} />
+          <Route path="sat/plan" element={<SatPlan />} />
+          <Route path="sat/math" element={<SatMath />} />
+          <Route path="sat/tests" element={<SatTests />} />
+          <Route path="sat/mistakes" element={<SatMistakes />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

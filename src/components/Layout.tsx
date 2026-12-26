@@ -1,6 +1,8 @@
-import { CalendarDays, ChartNoAxesColumn, Columns3, House, ListChecks, NotebookPen, Route, Settings as Gear } from 'lucide-react'
+import {
+  ArrowLeft, CalendarDays, ChartLine, ChartNoAxesColumn, Columns3, GraduationCap, House, ListChecks, NotebookPen, Route, Settings as Gear, Sigma, Undo2,
+} from 'lucide-react'
 import { useSettings, useTaskEditError, useToday } from '../api/hooks'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { SyncStatus } from './SyncStatus'
 
 const NAV = [
@@ -12,9 +14,20 @@ const NAV = [
   { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
   { to: '/roadmap', label: 'Roadmap', icon: Route },
   { to: '/settings', label: 'Settings', icon: Gear },
+  { to: '/sat', label: 'SAT', icon: GraduationCap },
 ]
 
-const WIDE_ONLY = ['/journal', '/settings']
+/** The SAT section swaps the whole menu for its own. */
+const SAT_NAV = [
+  { to: '/sat', label: 'Today', icon: ListChecks },
+  { to: '/sat/plan', label: 'Plan', icon: Columns3 },
+  { to: '/sat/math', label: 'Math', icon: Sigma },
+  { to: '/sat/tests', label: 'Tests', icon: ChartLine },
+  { to: '/sat/mistakes', label: 'Mistakes', icon: Undo2 },
+  { to: '/', label: 'Home', icon: ArrowLeft },
+]
+
+const WIDE_ONLY = ['/journal', '/settings', '/sat']
 
 export function Logo() {
   return <span className="font-serif text-3xl tracking-tight">lit</span>
@@ -42,6 +55,7 @@ function SideStatus() {
 
 export function Layout() {
   const editError = useTaskEditError()
+  const sat = /^\/sat(\/|$)/.test(useLocation().pathname)
   return (
     <div className="min-h-dvh md:pl-48">
       <nav
@@ -50,14 +64,15 @@ export function Layout() {
       >
         <div className="hidden px-5 pt-4 pb-5 md:block">
           <Logo />
+          {sat && <span className="ml-2 text-sm font-medium text-muted">SAT</span>}
         </div>
         <ul className="flex md:flex-col">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            // Eight don't fit on a phone, so Home links to these two there.
-            <li key={to} className={`min-w-0 flex-1 md:flex-none ${WIDE_ONLY.includes(to) ? 'max-md:hidden' : ''}`}>
+          {(sat ? SAT_NAV : NAV).map(({ to, label, icon: Icon }) => (
+            // Nine don't fit on a phone, so Home links to these three there.
+            <li key={to} className={`min-w-0 flex-1 md:flex-none ${!sat && WIDE_ONLY.includes(to) ? 'max-md:hidden' : ''}`}>
               <NavLink
                 to={to}
-                end={to === '/'}
+                end={to === '/' || to === '/sat'}
                 className={({ isActive }) =>
                   `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium md:flex-row md:gap-2.5 md:border-l-[3px] md:px-[17px] md:py-2 md:text-sm ${
                     isActive ? 'text-ink md:border-accent md:bg-band' : 'text-muted hover:text-ink md:border-transparent'
@@ -70,7 +85,7 @@ export function Layout() {
             </li>
           ))}
         </ul>
-        <SideStatus />
+        {!sat && <SideStatus />}
       </nav>
       <main className="flex min-h-dvh flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />

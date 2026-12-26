@@ -46,6 +46,8 @@ Tests: `pytest -q` · Lint: `ruff check .`
 
 Topics and resources live in `server/content/topics/*.yaml`, and track splits per phase in `server/content/phases.yaml`. The server validates content on startup and in CI (`tests/test_real_content.py`): prereqs must exist, there must be no cycles, minutes must be > 0 and each phase mix must sum to 100.
 
+The SAT section is temporary and separate: its plan is `server/content/sat.yaml`, with code in `src/sat`, `server/app/services/sat.py` and `server/app/routes/sat.py`.
+
 ## Deploy to Vercel
 
 1. Import the repo in Vercel. `vercel.json` already sets the build, the Python API and a daily sync.

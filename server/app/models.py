@@ -114,3 +114,14 @@ class Attempt(SQLModel, table=True):
     improve: str = Field(default="", sa_column=Column(Text, nullable=False))
     idea: str = Field(default="", sa_column=Column(Text, nullable=False))
     created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
+class SatRecord(SQLModel, table=True):
+    """Everything saved in the SAT section: finished tasks, Bedrock problems, scores and mistakes."""
+    __tablename__ = "sat_record"
+    __table_args__ = (UniqueConstraint("kind", "ref"),)
+    id: int | None = Field(default=None, primary_key=True)
+    kind: str  # task | problem | test | mistake
+    ref: str | None = None  # the task or problem id; empty for tests and mistakes
+    data: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
