@@ -36,7 +36,7 @@ function Page({ sat }: { sat: Sat }) {
           })}
         </div>
         <section>
-          <SectionTitle>When a topic won’t stick</SectionTitle>
+          <SectionTitle>Extra help</SectionTitle>
           <ul className="divide-y divide-line border-b border-line">
             {sat.resources.map((r) => (
               <li key={r.url}>

@@ -46,15 +46,15 @@ tasks:
   - {id: "2027-01-16", date: 2027-01-16, section: both, minutes: 150, title: "Second full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
   - {id: "2027-01-17", date: 2027-01-17, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
   - {id: "2027-01-18", date: 2027-01-18, section: math, minutes: 50, title: "Bedrock: quadratics, first ten", page: "quadratics", note: "From Factoring to Two quadratics with no solution."}
-  - {id: "2027-01-19", date: 2027-01-19, section: rw, minutes: 35, title: "15 hard command of evidence questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Say what the answer has to prove before you read the choices."}
+  - {id: "2027-01-19", date: 2027-01-19, section: rw, minutes: 35, title: "15 command of evidence challenge questions", url: "https://www.oneprep.com/challenge-questions?view=english", note: "On OnePrep, with a free account. Say what the answer has to prove before you read the choices."}
   - {id: "2027-01-20", date: 2027-01-20, section: math, minutes: 50, title: "Bedrock: quadratics, last ten", page: "quadratics", note: "From Sum of quadratic solutions to Rational functions."}
   - {id: "2027-01-21", date: 2027-01-21, section: rw, minutes: 30, title: "Vocab strategy, then 10 words in context questions", url: "https://www.youtube.com/watch?v=-9z5qNcm3ck", note: "The video is 12 minutes. Take the questions from the question bank."}
   - {id: "2027-01-23", date: 2027-01-23, section: math, minutes: 45, title: "Timed: 22 hard questions in 35 minutes", url: "https://mypractice.collegeboard.org/questionbank/search", note: "The length of a real module. Finish early and check your answers."}
   - {id: "2027-01-24", date: 2027-01-24, section: both, minutes: 30, title: "Redo the mistakes that are due", page: "mistakes"}
   - {id: "2027-01-25", date: 2027-01-25, section: math, minutes: 50, title: "Bedrock: percentages and exponential growth", page: "exponential"}
-  - {id: "2027-01-26", date: 2027-01-26, section: rw, minutes: 35, title: "Transitions, then 10 hard questions", url: "https://www.youtube.com/watch?v=BhDFdrPA368", note: "The video is 20 minutes. Take the questions from the question bank."}
+  - {id: "2027-01-26", date: 2027-01-26, section: rw, minutes: 35, title: "Transitions, then 10 hard questions", url: "https://www.youtube.com/watch?v=BhDFdrPA368", note: "The video is 20 minutes. Take the questions from OnePrep’s challenge set, linked under extra help."}
   - {id: "2027-01-27", date: 2027-01-27, section: math, minutes: 40, title: "Bedrock: angles and triangles, first eight", page: "triangles", note: "From Angle properties to Cofunction identity, geometrically."}
-  - {id: "2027-01-28", date: 2027-01-28, section: rw, minutes: 30, title: "15 hard rhetorical synthesis questions", url: "https://mypractice.collegeboard.org/questionbank/search"}
+  - {id: "2027-01-28", date: 2027-01-28, section: rw, minutes: 30, title: "15 rhetorical synthesis challenge questions", url: "https://www.oneprep.com/challenge-questions?view=english", note: "On OnePrep. Read the goal in the question before the notes."}
   - {id: "2027-01-30", date: 2027-01-30, section: both, minutes: 150, title: "Third full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
   - {id: "2027-01-31", date: 2027-01-31, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
   - {id: "2027-02-01", date: 2027-02-01, section: math, minutes: 40, title: "Bedrock: angles and triangles, last eight", page: "triangles", note: "From Cofunction identity, algebraically to Equilateral triangles."}
@@ -64,15 +64,15 @@ tasks:
   - {id: "2027-02-06", date: 2027-02-06, section: math, minutes: 80, title: "Bedrock’s free practice test", url: "https://www.bedrockprep.com/practice-tests", note: "Math only."}
   - {id: "2027-02-07", date: 2027-02-07, section: both, minutes: 30, title: "Redo the mistakes that are due", page: "mistakes"}
   - {id: "2027-02-08", date: 2027-02-08, section: math, minutes: 50, title: "Bedrock: area and volume", page: "area"}
-  - {id: "2027-02-09", date: 2027-02-09, section: rw, minutes: 35, title: "15 hard inference questions", url: "https://mypractice.collegeboard.org/questionbank/search"}
+  - {id: "2027-02-09", date: 2027-02-09, section: rw, minutes: 35, title: "15 inference challenge questions", url: "https://www.oneprep.com/challenge-questions?view=english", note: "On OnePrep."}
   - {id: "2027-02-10", date: 2027-02-10, section: math, minutes: 40, title: "Bedrock: rates and units", page: "rates"}
-  - {id: "2027-02-11", date: 2027-02-11, section: rw, minutes: 35, title: "15 cross-text and data evidence questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Pick Cross-Text Connections, then the Command of Evidence questions with a graph or table."}
+  - {id: "2027-02-11", date: 2027-02-11, section: rw, minutes: 35, title: "15 cross-text challenge questions", url: "https://www.oneprep.com/challenge-questions?view=english", note: "On OnePrep. Sum up each author in a few words first."}
   - {id: "2027-02-13", date: 2027-02-13, section: both, minutes: 150, title: "Fourth full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
   - {id: "2027-02-14", date: 2027-02-14, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
   - {id: "2027-02-15", date: 2027-02-15, section: math, minutes: 50, title: "Bedrock: statistics", page: "statistics"}
   - {id: "2027-02-16", date: 2027-02-16, section: rw, minutes: 40, title: "Timed: 27 mixed questions in 32 minutes", url: "https://mypractice.collegeboard.org/questionbank/search", note: "The length of a real module."}
   - {id: "2027-02-17", date: 2027-02-17, section: math, minutes: 45, title: "Bedrock: retry every type you missed", page: "missed"}
-  - {id: "2027-02-18", date: 2027-02-18, section: rw, minutes: 35, title: "20 questions on your weakest skill", url: "https://mypractice.collegeboard.org/questionbank/search", note: "Your mistakes page shows which one."}
+  - {id: "2027-02-18", date: 2027-02-18, section: rw, minutes: 35, title: "20 challenge questions on your weakest skill", url: "https://www.oneprep.com/challenge-questions?view=english", note: "On OnePrep. Your mistakes page shows which one."}
   - {id: "2027-02-20", date: 2027-02-20, section: both, minutes: 150, title: "Fifth full practice test", url: "https://bluebook.collegeboard.org/", note: "In Bluebook, one you haven’t taken. Start in the morning, in one sitting, then add your score."}
   - {id: "2027-02-21", date: 2027-02-21, section: both, minutes: 60, title: "Go through every question you missed", page: "mistakes", note: "Write down why you missed each one, even the lucky guesses."}
   - {id: "2027-02-22", date: 2027-02-22, section: math, minutes: 45, title: "20 hard advanced math questions", url: "https://mypractice.collegeboard.org/questionbank/search", note: "In the question bank, pick Advanced Math and Hard."}
@@ -257,6 +257,9 @@ resources:
   - {title: "Unit circle questions", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=f315tX5MYYE", minutes: 16}
   - {title: "Every hard math question, worked live", by: "James Lu", section: math, url: "https://www.youtube.com/watch?v=Kap5CP7QNhU"}
   - {title: "Full Bedrock question bank", by: "Bedrock, some of it paid", section: math, url: "https://www.bedrockprep.com/question-bank"}
+  - {title: "Challenge questions, harder than the question bank", by: "OnePrep, free account", section: rw, url: "https://www.oneprep.com/challenge-questions?view=english"}
+  - {title: "The Critical Reader, for reading", by: "Erica Meltzer, $26 book", section: rw, url: "https://thecriticalreader.com/product/the-critical-reader-sixth-edition/"}
+  - {title: "The Ultimate Guide to SAT Grammar", by: "Erica Meltzer, $26 book", section: rw, url: "https://thecriticalreader.com/product/the-ultimate-guide-to-sat-grammar-6th-edition/"}
   - {title: "Timed run of practice test 5, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=nfhUlWOGojI", minutes: 162}
   - {title: "Timed run of practice test 6, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=1UGO6uXnbgk", minutes: 159}
   - {title: "Timed run of practice test 8, after you’ve taken it", by: "James Lu", section: both, url: "https://www.youtube.com/watch?v=H95GL5itxF8", minutes: 153}
