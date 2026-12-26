@@ -183,19 +183,19 @@ function JournalRow() {
   )
 }
 
-/** The way into the SAT section, until the test is over. */
+/** The way into the SAT section, until a month after the test so the score can be added. */
 function SatRow() {
   const sat = useSat().data
   const days = sat ? daysTo(sat.today, sat.test_date) : 0
-  if (days < 0) return null
+  if (days < -30) return null
   return (
     <Link
-      to="/sat"
+      to={days < 0 ? '/sat/tests' : '/sat'}
       className="flex min-h-12 items-center gap-2 border-b border-line bg-surface px-4 text-sm font-medium hover:bg-sunken md:px-8"
     >
       <GraduationCap aria-hidden className="size-4 text-muted" />
       SAT
-      {sat && <span className="font-normal">{days ? `${plural(days, 'day')} to go` : 'Today'}</span>}
+      {sat && <span className="font-normal">{days < 0 ? 'Add your score when it’s out' : days ? `${plural(days, 'day')} to go` : 'Today'}</span>}
       <ArrowRight aria-hidden className="ml-auto size-4" />
     </Link>
   )

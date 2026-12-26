@@ -68,6 +68,7 @@ function useTick<V>(send: (v: V) => Promise<unknown>, edit: (sat: Sat, v: V) => 
   const qc = useQueryClient()
   return useMutation({
     mutationKey: ['task-edit'],
+    scope: { id: 'sat-tick' }, // one at a time, so quick taps are saved in order
     mutationFn: send,
     onMutate: async (v: V) => {
       await qc.cancelQueries({ queryKey: KEY })

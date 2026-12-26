@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Layout } from '../components/Layout'
@@ -62,6 +62,24 @@ it('opens the asked-for problem types and lists the missed ones', async () => {
   expect(screen.queryByRole('link', { name: /Regressions/ })).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Got it right: Radical models' }))
   expect(calls(api)).toEqual([['PUT', '/api/sat/problems/p1', { result: 'right' }]])
+})
+
+it('saves quick taps in order', async () => {
+  const api = setup()
+  const answer = api.fetchMock.getMockImplementation()!
+  let release = () => {}
+  api.fetchMock.mockImplementation(async (url, init) => {
+    if (init?.method !== 'PUT') return answer(url, init)
+    await new Promise<void>((r) => (release = r))
+    return new Response('{}', { headers: { 'Content-Type': 'application/json' } })
+  })
+  renderAt('/sat/math?group=circles', '/sat/math', <SatMath />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Got it right: Arc length' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Missed it: Arc length' }))
+  expect(calls(api)).toHaveLength(1)
+  release()
+  await waitFor(() => expect(calls(api).map((c) => c[2])).toEqual([{ result: 'right' }, { result: 'missed' }]))
+  release()
 })
 
 it('adds a test score', async () => {
